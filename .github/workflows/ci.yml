@@ -49,7 +49,7 @@ jobs:
             run: cargo pgrx test pg${{ matrix.pg_major }} --profile release
 
   package:
-    name: 📦 Package (${{ matrix.arch }})
+    name: 📦 Package (PG${{ matrix.pg_major }}, ${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-26.04-arm' }}
 
     strategy:
