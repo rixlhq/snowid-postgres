@@ -29,8 +29,8 @@ pg_test = []
 
 [dependencies]
 pgrx = "0.19.2"
-snowid = "3.0.1"
-heapless = "0.9.3"
+snowid = "3.0.3"
+heapless = "0.9.4"
 
 [dev-dependencies]
 pgrx-tests = "0.19.2"
