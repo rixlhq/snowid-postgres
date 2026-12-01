@@ -38,15 +38,15 @@ Example: "2qPfVQh7Jw9"
 <details>
 <summary><b>Docker Image</b></summary>
 
-Use our pre-built PostgreSQL 18 image with SnowID extension:
+Use our pre-built PostgreSQL 19 image with SnowID extension (images for PostgreSQL 18 are also published):
 
 ```bash
-docker pull rixl/snowid-pg:18
-docker run -e POSTGRES_PASSWORD=postgres -p 5432:5432 rixl/snowid-pg:18
+docker pull rixl/snowid-pg:19
+docker run -e POSTGRES_PASSWORD=postgres -p 5432:5432 rixl/snowid-pg:19
 ```
 
 The image comes with:
-- PostgreSQL 18
+- PostgreSQL 19
 - SnowID extension installed
 - `shared_preload_libraries` configured
 </details>

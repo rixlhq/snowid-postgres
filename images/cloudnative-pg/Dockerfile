@@ -1,5 +1,5 @@
-ARG PG_MAJOR=18
-ARG PG_MINOR=6
+ARG PG_MAJOR=19
+ARG PG_MINOR=0
 
 FROM ghcr.io/cloudnative-pg/postgresql:${PG_MAJOR}.${PG_MINOR}-standard-trixie
 
