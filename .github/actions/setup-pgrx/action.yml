@@ -41,7 +41,7 @@ runs:
     - name: Cache & Install System Packages
       uses: awalsh128/cache-apt-pkgs-action@v1.6.0
       with:
-        packages: postgresql-${{ inputs.pg-major }} postgresql-server-dev-${{ inputs.pg-major }} clang gcc make pkg-config
+        packages: postgresql-${{ inputs.pg-major }} postgresql-server-dev-${{ inputs.pg-major }} clang llvm libclang-dev gcc make pkg-config
         version: pg${{ inputs.pg-major }}-${{ runner.arch }}-v1
 
     - name: Install cargo-pgrx

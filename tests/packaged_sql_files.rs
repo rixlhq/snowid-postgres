@@ -7,7 +7,7 @@ const EXTENSION_NAME: &str = "pg_snowid";
 #[test]
 #[ignore = "requires cargo pgrx package to run first"]
 fn packaged_build_contains_versioned_sql_files() {
-    let package_dir = env::var_os("PG_SNOWID_PACKAGE_DIR").map_or_else(|| PathBuf::from("target/release/pg_snowid-pg18"), PathBuf::from);
+    let package_dir = env::var_os("PG_SNOWID_PACKAGE_DIR").map_or_else(|| PathBuf::from("target/release/pg_snowid-pg19"), PathBuf::from);
 
     assert!(package_dir.is_dir(), "package directory does not exist: {}", package_dir.display());
 
