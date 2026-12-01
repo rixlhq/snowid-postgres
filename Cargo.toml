@@ -3,7 +3,7 @@ name = "pg_snowid"
 version = "3.2.3"
 edition = "2024"
 resolver = "3"
-rust-version = "1.96"
+rust-version = "1.99.1"
 
 authors = ["Maksim Sosnovskii <maksim@rixl.com>"]
 description = "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL"
@@ -22,18 +22,19 @@ crate-type = ["cdylib"]
 
 
 [features]
-default = ["pg18"]
+default = ["pg19"]
 pg18 = ["pgrx/pg18", "pgrx-tests/pg18"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
 
 pg_test = []
 
 [dependencies]
-pgrx = "0.19.2"
+pgrx = "0.20.1"
 snowid = "3.0.3"
 heapless = "0.9.4"
 
 [dev-dependencies]
-pgrx-tests = "0.19.2"
+pgrx-tests = "0.20.1"
 
 [profile.dev]
 panic = "unwind"
