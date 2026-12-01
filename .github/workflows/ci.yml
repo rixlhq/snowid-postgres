@@ -22,8 +22,12 @@ permissions:
 
 jobs:
   validate:
-    name: 🧪 Validate
-    runs-on: ubuntu-26.04
+    name: 🧪 Validate (PG${{ matrix.pg_major }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_major: [ 18, 19 ]
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
@@ -31,8 +35,8 @@ jobs:
       - name: 🚀 Setup PGRX
         uses: ./.github/actions/setup-pgrx
         with:
-          pg-major: 18
-          cache-key: validate-pg18-v5
+          pg-major: ${{ matrix.pg_major }}
+          cache-key: validate-pg${{ matrix.pg_major }}-v6
 
       - parallel:
           - name: 🎨 Format
@@ -42,16 +46,16 @@ jobs:
             run: cargo clippy --profile release -- -D warnings
 
           - name: 🧪 Test
-            run: cargo pgrx test pg18 --profile release
+            run: cargo pgrx test pg${{ matrix.pg_major }} --profile release
 
   package:
     name: 📦 Package (${{ matrix.arch }})
-    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-26.04' || 'ubuntu-26.04-arm' }}
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-26.04-arm' }}
 
     strategy:
       fail-fast: false
       matrix:
-        pg_major: [ 18 ]
+        pg_major: [ 18, 19 ]
         arch: [ amd64, arm64 ]
     steps:
       - name: 📥 Checkout
@@ -61,7 +65,7 @@ jobs:
         uses: ./.github/actions/setup-pgrx
         with:
           pg-major: ${{ matrix.pg_major }}
-          cache-key: ${{ matrix.arch }}-package-pg${{ matrix.pg_major }}-v5
+          cache-key: ${{ matrix.arch }}-package-pg${{ matrix.pg_major }}-v6
 
       - name: 🔨 Build Extension
         run: cargo pgrx package --profile release
@@ -93,7 +97,9 @@ jobs:
           - { major: 18, minor: 2, is_latest: false }
           - { major: 18, minor: 3, is_latest: false }
           - { major: 18, minor: 4, is_latest: false }
-          - { major: 18, minor: 6, is_latest: true }
+          - { major: 18, minor: 6, is_latest: false }
+          - { major: 18, minor: 7, is_latest: true }
+          - { major: 19, minor: 0, is_latest: true }
 
     steps:
       - name: 📥 Checkout
