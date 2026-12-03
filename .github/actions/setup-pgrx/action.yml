@@ -39,7 +39,7 @@ runs:
         sudo YES=1 /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
 
     - name: Cache & Install System Packages
-      uses: awalsh128/cache-apt-pkgs-action@v1.6.0
+      uses: awalsh128/cache-apt-pkgs-action@v2.0.1
       with:
         packages: postgresql-${{ inputs.pg-major }} postgresql-server-dev-${{ inputs.pg-major }} clang llvm libclang-dev gcc make pkg-config
         version: pg${{ inputs.pg-major }}-${{ runner.arch }}-v1
