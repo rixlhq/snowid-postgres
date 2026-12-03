@@ -1,10 +1,10 @@
 # CloudNative PG Custom Image with pg_snowid Extension
 
-This is a custom PostgreSQL image built for CloudNative PG that includes the pg_snowid extension. The image is based on the official CloudNative PG image `ghcr.io/cloudnative-pg/postgresql:19.0-trixie` and includes pre-built pg_snowid extension.
+This is a custom PostgreSQL image built for CloudNative PG that includes the pg_snowid extension. The image is based on the official CloudNative PG image `ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie` and includes pre-built pg_snowid extension.
 
 ## Image Details
 
-- Base Image: `ghcr.io/cloudnative-pg/postgresql:19.0-trixie`
+- Base Image: `ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie`
 - PostgreSQL Version: 19.0
 - Included Extension: pg_snowid
 

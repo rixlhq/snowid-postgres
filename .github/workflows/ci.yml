@@ -43,7 +43,7 @@ jobs:
             run: cargo fmt --all -- --check
 
           - name: 🔎 Lint
-            run: cargo clippy --profile release -- -D warnings
+            run: cargo clippy --profile release --no-default-features --features pg${{ matrix.pg_major }} -- -D warnings
 
           - name: 🧪 Test
             run: cargo pgrx test pg${{ matrix.pg_major }} --profile release
@@ -74,7 +74,7 @@ jobs:
         if: ${{ matrix.arch == 'amd64' }}
         env:
           PG_SNOWID_PACKAGE_DIR: target/release/pg_snowid-pg${{ matrix.pg_major }}
-        run: cargo test --test packaged_sql_files -- --ignored --nocapture
+        run: cargo test --no-default-features --features pg${{ matrix.pg_major }} --test packaged_sql_files -- --ignored --nocapture
 
       - name: 📤 Upload Artifact
         uses: actions/upload-artifact@v7
