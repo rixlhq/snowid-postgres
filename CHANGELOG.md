@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.3.0](https://github.com/rixlhq/snowid-postgres/compare/v3.2.3...v3.3.0) (2026-12-03)
+
+
+### Features
+
+* migrate to pgrx 0.20.1 with PostgreSQL 19 support ([838aed6](https://github.com/rixlhq/snowid-postgres/commit/838aed63e0c78a8b00d93f1ffc53f0505ef4777f))
+
+
+### Bug Fixes
+
+* **branding:** canonical company name, domain and address ([7394cc5](https://github.com/rixlhq/snowid-postgres/commit/7394cc5a02a9dbbc2b8f268b75407fab251dbd58))
+* **branding:** use canonical company name Rixl Inc., rixl.com and Wilmington DE address ([fc068dd](https://github.com/rixlhq/snowid-postgres/commit/fc068ddafb9bd8dd137e9093a0538408bda58889))
+
 ## [3.2.3](https://github.com/rixlhq/snowid-postgres/compare/v3.2.2...v3.2.3) (2026-09-15)
 
 
