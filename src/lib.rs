@@ -27,6 +27,23 @@ static NODE_ID: PgAtomic<AtomicI16> = unsafe { PgAtomic::new(c"NODE_ID") };
 static GENERATORS: PgLwLock<AssertPGRXSharedMemory<FnvIndexMap<i32, SharedSnowID, MAX_TABLES>>> = unsafe { PgLwLock::new(c"GENERATORS") };
 
 #[pg_guard]
+// `GENERATORS` holds a 1024-entry `FnvIndexMap` (~196 KiB). `pg_shmem_init!`
+// generates an `on_shmem_startup` hook that takes the initial value by value
+// (`let value = ...`), so its frame necessarily exceeds `stack-size-threshold`
+// in unoptimized builds. This only runs once at shared-memory startup (not a
+// hot path), is well under the main-thread stack, and release builds optimize
+// the temporary away (the lint is unopt-only). In-place initialization is not
+// possible from here: pgrx delivers the value by value through a public trait
+// (`PgSharedMemoryInitialization::on_shmem_startup`) while the shared-memory
+// slot (`Shared<T>`, `PgLwLock::inner`) is private.
+//
+// NOTE: allow both the pre-1.102 name (`large_stack_frames`) and the renamed
+// (`large_unopt_stack_frames`): the new name is an `unknown_lints` error on
+// older stable toolchains, while the old name raises `renamed_and_removed_lints`
+// on newer ones. Both meta-lints are allowed so this stays warning-free with
+// `-D warnings` across toolchain generations.
+#[allow(renamed_and_removed_lints, unknown_lints)]
+#[allow(clippy::large_stack_frames, clippy::large_unopt_stack_frames)]
 pub extern "C-unwind" fn _PG_init() {
     pg_shmem_init!(NODE_ID = AtomicI16::new(DEFAULT_NODE_ID));
     // heapless containers require explicit initialization via AssertPGRXSharedMemory wrapper
