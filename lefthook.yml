@@ -1,0 +1,21 @@
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+
+  jobs:
+    - name: fmt
+      glob: "**/*.rs"
+      run: mise run fmt:files {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: &rust ["**/*.rs", "*.toml", "Cargo.lock"]
+      run: mise run lint:clippy
+
+    - name: jactionlint
+      glob:
+        - ".github/workflows/*.{yml,yaml}"
+        - ".github/actions/**/action.{yml,yaml}"
+        - ".github/dependabot.{yml,yaml}"
+      run: mise exec -- jactionlint --profile correctness --shellcheck= {staged_files}
