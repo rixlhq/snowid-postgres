@@ -1,0 +1,31 @@
+[tools]
+jactionlint = "2.7.1"
+rust = { version = "1.100.1", components = ["clippy", "rustfmt"] }
+lefthook = "2.3.2"
+
+[env]
+CARGO_TERM_COLOR = "always"
+
+[hooks]
+postinstall = { task = "setup" }
+
+[tasks.setup]
+description = "Initial project setup (install git hooks, fetch locked deps)"
+run = ["lefthook install", "cargo fetch --locked"]
+
+[tasks.fmt]
+description = "Format the whole project"
+run = "cargo fmt --all"
+
+[tasks."fmt:files"]
+description = "Format specified Rust files"
+raw_args = true
+run = "rustfmt --edition 2024"
+
+[tasks."lint:clippy"]
+description = "Lint the project with Clippy (same feature flags as CI, for both PG versions)"
+run = "cargo clippy --locked --offline --all-targets --no-default-features --features pg18 -- -D warnings && cargo clippy --locked --offline --all-targets --no-default-features --features pg19 -- -D warnings"
+
+[tasks.test]
+description = "Run pgrx tests for all supported PG versions (release, like CI)"
+run = "cargo pgrx test pg18 --profile release && cargo pgrx test pg19 --profile release"
