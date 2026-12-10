@@ -11,9 +11,13 @@ fn packaged_build_contains_versioned_sql_files() {
 
     assert!(package_dir.is_dir(), "package directory does not exist: {}", package_dir.display());
 
-    let extension_dir = find_extension_dir(&package_dir)
-        .unwrap_or_else(|| panic!("could not find {EXTENSION_NAME}.control under {}", package_dir.display()));
+    let extension_dir = find_extension_dir(&package_dir).expect("package should contain pg_snowid.control");
+    let source_sql_files = validated_source_sql_files();
+    assert_all_source_files_packaged(&extension_dir, &source_sql_files);
+    assert_install_sql_present(&extension_dir);
+}
 
+fn validated_source_sql_files() -> Vec<String> {
     let source_sql_files = sql_file_names(Path::new("sql"));
     assert!(!source_sql_files.is_empty(), "no source SQL files found under sql/");
 
@@ -21,18 +25,25 @@ fn packaged_build_contains_versioned_sql_files() {
         assert!(is_valid_pg_snowid_sql_name(file), "source SQL file has invalid name: sql/{file}");
     }
 
-    let packaged_sql_files = sql_file_names(&extension_dir);
+    source_sql_files
+}
+
+fn assert_all_source_files_packaged(extension_dir: &Path, source_sql_files: &[String]) {
+    let packaged_sql_files = sql_file_names(extension_dir);
     assert!(!packaged_sql_files.is_empty(), "no packaged {EXTENSION_NAME} SQL files found in {}", extension_dir.display());
 
     for file in &packaged_sql_files {
         assert!(is_valid_pg_snowid_sql_name(file), "packaged SQL file has invalid name: {}/{file}", extension_dir.display());
     }
 
-    for file in &source_sql_files {
+    for file in source_sql_files {
         assert!(extension_dir.join(file).is_file(), "package is missing SQL file from sql/: {file}");
     }
+}
 
-    let default_version = default_version_from_control(&extension_dir.join(format!("{EXTENSION_NAME}.control")));
+fn assert_install_sql_present(extension_dir: &Path) {
+    let control_path = extension_dir.join(format!("{EXTENSION_NAME}.control"));
+    let default_version = default_version_from_control(&control_path).expect("control file should contain default_version");
     let install_sql = format!("{EXTENSION_NAME}--{default_version}.sql");
     assert!(extension_dir.join(&install_sql).is_file(), "package is missing generated install SQL file: {install_sql}");
 }
@@ -43,12 +54,8 @@ fn find_extension_dir(package_dir: &Path) -> Option<PathBuf> {
 }
 
 fn find_file(dir: &Path, file_name: &str) -> Option<PathBuf> {
-    for entry in fs::read_dir(dir).unwrap_or_else(|err| {
-        panic!("failed to read directory {}: {err}", dir.display());
-    }) {
-        let entry = entry.unwrap_or_else(|err| {
-            panic!("failed to read entry under {}: {err}", dir.display());
-        });
+    for entry in fs::read_dir(dir).expect("failed to read directory while searching for packaged files") {
+        let entry = entry.expect("failed to read directory entry while searching for packaged files");
         let path = entry.path();
 
         if path.is_dir() {
@@ -65,7 +72,7 @@ fn find_file(dir: &Path, file_name: &str) -> Option<PathBuf> {
 
 fn sql_file_names(dir: &Path) -> Vec<String> {
     let mut files = fs::read_dir(dir)
-        .unwrap_or_else(|err| panic!("failed to read directory {}: {err}", dir.display()))
+        .expect("failed to read SQL directory")
         .filter_map(|entry| {
             let path = entry.ok()?.path();
             let file_name = path.file_name()?.to_str()?;
@@ -98,8 +105,8 @@ fn is_semver_triplet(version: &str) -> bool {
     parts.len() == 3 && parts.iter().all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
-fn default_version_from_control(path: &Path) -> String {
-    let control = fs::read_to_string(path).unwrap_or_else(|err| panic!("failed to read {}: {err}", path.display()));
+fn default_version_from_control(path: &Path) -> Option<String> {
+    let control = fs::read_to_string(path).expect("failed to read .control file");
 
     for line in control.lines() {
         let Some((key, value)) = line.split_once('=') else {
@@ -119,8 +126,8 @@ fn default_version_from_control(path: &Path) -> String {
             value.split_whitespace().next().unwrap_or_default()
         };
         assert!(is_semver_triplet(version), "{} does not contain a valid x.x.x default_version", path.display());
-        return version.to_owned();
+        return Some(version.to_owned());
     }
 
-    panic!("{} does not contain default_version", path.display());
+    None
 }
