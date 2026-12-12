@@ -38,6 +38,11 @@ jobs:
           pg-major: ${{ matrix.pg_major }}
           cache-key: validate-pg${{ matrix.pg_major }}-v6
 
+      # `cargo pgrx test` installs the extension into the system PostgreSQL,
+      # whose extension and library directories are root-owned.
+      - name: 🔓 Allow Extension Install
+        run: sudo chmod a+rwx "$(pg_config --pkglibdir)" "$(pg_config --sharedir)/extension"
+
       - parallel:
           - name: 🎨 Format
             run: cargo fmt --all -- --check
