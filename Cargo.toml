@@ -14,7 +14,6 @@ keywords = ["snowflake", "id", "uuid", "postgres", "pgrx"]
 categories = ["database"]
 
 documentation = "https://github.com/qeeqez/snowid-postgres"
-homepage = "https://github.com/qeeqez/snowid-postgres"
 repository = "https://github.com/qeeqez/snowid-postgres"
 
 [lib]
@@ -30,8 +29,7 @@ pg_test = []
 
 [dependencies]
 pgrx = "0.20.1"
-snowid = "3.0.3"
-heapless = "0.9.4"
+snowid = "3.1.0"
 
 [dev-dependencies]
 pgrx-tests = "0.20.1"

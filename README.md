@@ -5,7 +5,7 @@
 > A PostgreSQL extension for generating Snowflake-like IDs using [snowid](https://crates.io/crates/snowid) Rust library.
 
 **Generate 64-bit unique identifiers in PostgreSQL that are:**
-- ⚡️ Fast with SnowID 3.0 logical timestamp generation
+- ⚡️ Fast: lock-free generator lookup and SnowID 3.1 logical timestamp generation
 - 📈 Time-sorted
 - 🔄 Monotonic
 - 🔒 Thread-safe
@@ -114,7 +114,7 @@ CREATE TABLE products (
 );
 ```
 
-> **Note**: Each table requires a unique positive integer ID (1-1024). The extension currently supports up to 1024 tables. If you need support for more tables, please [create an issue](https://github.com/qeeqez/snowid-postgres/issues) and we'll add this functionality.
+> **Note**: Each table requires a unique positive integer ID (1 to 2147483647). The extension currently supports up to 1024 distinct table IDs per server. If you need support for more tables, please [create an issue](https://github.com/qeeqez/snowid-postgres/issues) and we'll add this functionality.
 
 ### Extract ID Components
 
@@ -141,17 +141,17 @@ SELECT snowid_stats();
 | `snowid_try_generate_base62(table_id oid)` | `text` or `NULL` | Generates one Base62 ID only when available without logical timestamp advancement. |
 | `snowid_generate_batch(table_id oid, count int)` | `bigint[]` | Generates `count` IDs with logical batch reservation. |
 | `snowid_try_generate_batch(table_id oid, count int)` | `bigint[]` | Returns only IDs immediately available without logical timestamp advancement. |
-| `snowid_get_timestamp(id bigint)` | `bigint` | Extracts the timestamp component from a numeric SnowID. |
-| `snowid_get_timestamp_base62(encoded_id text)` | `bigint` | Extracts the timestamp component from a Base62 SnowID. |
+| `snowid_get_timestamp(id bigint)` | `bigint` | Extracts the timestamp component from a numeric SnowID, in milliseconds since the SnowID epoch (2024-01-01 UTC). Add `1704067200000` for Unix milliseconds. |
+| `snowid_get_timestamp_base62(encoded_id text)` | `bigint` | Same as `snowid_get_timestamp`, for a Base62 SnowID. |
 | `snowid_stats()` | `text` | Returns generator and node statistics. |
 
 ### High-Load Generation Behavior
 
-`pg_snowid` uses SnowID 3.0's default logical timestamp generation through `snowid_generate(...)` and `snowid_generate_base62(...)`.
+`pg_snowid` uses SnowID 3.1's default logical timestamp generation through `snowid_generate(...)` and `snowid_generate_base62(...)`.
 
 When one generator exhausts the current millisecond's sequence range, it no longer waits for the next wall-clock millisecond. Instead, it advances the timestamp component logically and returns an ID immediately. IDs remain unique, time-sorted, and monotonic for that generator, while the embedded timestamp can run ahead of wall-clock time during sustained overload.
 
-This removes the previous hot-path wait under bursty write load and can significantly improve generation throughput. Keep table IDs distributed across tables or shards when possible, because each table ID maps to its own shared generator.
+This removes the previous hot-path wait under bursty write load and can significantly improve generation throughput. Generators live in a lock-free shared-memory table, so backends never take a lock to generate IDs: backends using different table IDs never contend, and backends sharing one table ID reserve IDs with a single atomic add. Keep table IDs distributed across tables or shards when possible, because each table ID maps to its own shared generator.
 
 If you need wall-clock-only generation, use the `try_*` functions. They return `NULL` instead of advancing logical time when the current millisecond is exhausted or when the generator is already ahead of wall-clock time:
 
