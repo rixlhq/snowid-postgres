@@ -1,5 +1,5 @@
 [tools]
-jactionlint = "2.7.1"
+arbitre = "3.0.0"
 rust = { version = "1.100.1", components = ["clippy", "rustfmt"] }
 lefthook = "2.3.2"
 
