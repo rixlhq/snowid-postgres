@@ -13,9 +13,9 @@ pre-commit:
       glob: &rust ["**/*.rs", "*.toml", "Cargo.lock"]
       run: mise run lint:clippy
 
-    - name: jactionlint
+    - name: arbitre
       glob:
         - ".github/workflows/*.{yml,yaml}"
         - ".github/actions/**/action.{yml,yaml}"
         - ".github/dependabot.{yml,yaml}"
-      run: mise exec -- jactionlint --profile correctness --shellcheck= {staged_files}
+      run: mise exec -- arbitre --profile correctness --shellcheck= {staged_files}
