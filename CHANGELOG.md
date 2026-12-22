@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.2](https://github.com/rixlhq/snowid-postgres/compare/v3.4.1...v3.4.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **release:** split release-please steps to avoid rescanning drafts ([10d13fd](https://github.com/rixlhq/snowid-postgres/commit/10d13fd5cb5438e3215face658d0469d2d75f085))
+
 ## [3.4.1](https://github.com/rixlhq/snowid-postgres/compare/v3.4.0...v3.4.1) (2026-12-22)
 
 
