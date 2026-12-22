@@ -1,5 +1,78 @@
 # Changelog
 
+## [4.0.0](https://github.com/rixlhq/snowid-postgres/compare/v3.4.1...v4.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* Redundant _int SQL helper functions are no longer exported; use the OID-based public snowid_* functions instead.
+* SnowID generation semantics now use logical timestamp advancement under per-millisecond sequence exhaustion instead of waiting for wall-clock time.
+* **release:** snowid-rust 2.0.0
+* **deps:** bump snowid to v1.0.1
+
+### Features
+
+* bump PostgreSQL from 18.4 to 18.6 ([518cd0b](https://github.com/rixlhq/snowid-postgres/commit/518cd0b1b2dac7b3976a27503ce1b4db8060823d))
+* clean up PostgreSQL function surface ([a138c89](https://github.com/rixlhq/snowid-postgres/commit/a138c89a62ccda68cfa8999c4bf3530e9137bd4a))
+* **deps:** bump snowid to v1.0.1 ([de4d0d6](https://github.com/rixlhq/snowid-postgres/commit/de4d0d699c1e2266cbf9fa533152aa8cdb44e4d5))
+* **deps:** upgrade pgrx to 0.19.1 ([d98be96](https://github.com/rixlhq/snowid-postgres/commit/d98be96c2ed257d8b1a7c503d6ecbe23aa461d6a))
+* document SnowID 3.0 logical generation ([0bdb695](https://github.com/rixlhq/snowid-postgres/commit/0bdb6959140e823ca2041ca5829f13b7960abf07))
+* expose SnowID 3.0 generation APIs ([bc71641](https://github.com/rixlhq/snowid-postgres/commit/bc71641b9f26684546bf68ee2e7f68d91ae8c8f7))
+* integrate strict style linting and upgrade snowid to 2.1.0 ([284d5f5](https://github.com/rixlhq/snowid-postgres/commit/284d5f5339362adaf10c62ef964875f01316fe81))
+* lock-free shared-memory generator table and snowid 3.1 ([#68](https://github.com/rixlhq/snowid-postgres/issues/68)) ([87d32f8](https://github.com/rixlhq/snowid-postgres/commit/87d32f837c0241b5a3bceb1479f07a78c7560e14))
+* migrate to pgrx 0.17.0 ([00eaf2d](https://github.com/rixlhq/snowid-postgres/commit/00eaf2dc6c78508c0420adaa6c751c8c98166bde))
+* migrate to pgrx 0.20.1 with PostgreSQL 19 support ([838aed6](https://github.com/rixlhq/snowid-postgres/commit/838aed63e0c78a8b00d93f1ffc53f0505ef4777f))
+* optimize docker build for multi-arch and native performance ([3a8f6a9](https://github.com/rixlhq/snowid-postgres/commit/3a8f6a9cb74533770e6decf83dc7355d4ed4cca9))
+* **release:** snowid-rust 2.0.0 ([883c00e](https://github.com/rixlhq/snowid-postgres/commit/883c00e6a4dbf0d77d1546869e16c5e0577e2505))
+* setup release-please for snowid-postgres ([ac307db](https://github.com/rixlhq/snowid-postgres/commit/ac307dbf0ebaa1b7442c25ef536371670ee9f173))
+* SnowID 3.0.0 ([a3c293b](https://github.com/rixlhq/snowid-postgres/commit/a3c293b1647ea11cd20100c8960b6de464338ac6))
+* support postgres 18.4 ([f2ff9eb](https://github.com/rixlhq/snowid-postgres/commit/f2ff9ebf08263e401dbaf465d65c76c35f844bdd))
+* upgrade to pgrx 0.18.0 and update dependencies ([f7b7cae](https://github.com/rixlhq/snowid-postgres/commit/f7b7cae924e2273c895b96588bcefe0188a06491))
+
+
+### Bug Fixes
+
+* add debug step ([bfbc9fc](https://github.com/rixlhq/snowid-postgres/commit/bfbc9fcc65572920ac5af89f0e1b8421ef290367))
+* add postgresql server package for pgrx initialization ([b0a18f2](https://github.com/rixlhq/snowid-postgres/commit/b0a18f216d9c521772f2cd3871a38a5452e893a8))
+* better cache for postgres image ([0a39d73](https://github.com/rixlhq/snowid-postgres/commit/0a39d73eb861502d4549335afc0be9e5c515da35))
+* **branding:** canonical company name, domain and address ([7394cc5](https://github.com/rixlhq/snowid-postgres/commit/7394cc5a02a9dbbc2b8f268b75407fab251dbd58))
+* **branding:** use canonical company name Rixl Inc., rixl.com and Wilmington DE address ([fc068dd](https://github.com/rixlhq/snowid-postgres/commit/fc068ddafb9bd8dd137e9093a0538408bda58889))
+* bump dependencies ([e488b21](https://github.com/rixlhq/snowid-postgres/commit/e488b21089f848b0b84c5d4a59a9495bc45ab82d))
+* bundle manual SQL migration scripts in Docker images and CI artifacts ([51f6a0a](https://github.com/rixlhq/snowid-postgres/commit/51f6a0a2a0fef5e64c44c31c15f2423762b5f140))
+* **ci:** ensure string inputs for docker push action ([2509bbf](https://github.com/rixlhq/snowid-postgres/commit/2509bbf6c6a03f627cccdeea934f9a8b24f90f58))
+* **ci:** non triggering job on release ([f50b454](https://github.com/rixlhq/snowid-postgres/commit/f50b454d3034b022843532cd1ba25b7ef9015e91))
+* clarify node id initialization ([7cdf57f](https://github.com/rixlhq/snowid-postgres/commit/7cdf57fb3ba58ff2e607531017284f6d8d3c52e1))
+* cleanup dev dockerfile and format code ([03aaabc](https://github.com/rixlhq/snowid-postgres/commit/03aaabc9c3ea9fcf1e4502fc1bd783a1e91ea8cf))
+* do not allow rust compiler to strip sql migration scripts ([430f5f8](https://github.com/rixlhq/snowid-postgres/commit/430f5f877968ed57d198afd74a89a8d9f9ea739a))
+* drop non-existent PostgreSQL 18.5 from publish matrix ([1fc7599](https://github.com/rixlhq/snowid-postgres/commit/1fc759901e1acaf9bb58292b3df320cc168ac905))
+* faster base62 ([183f100](https://github.com/rixlhq/snowid-postgres/commit/183f1003aed302cc1376c70e1f2fdf608751d852))
+* **metadata:** update repository URLs to rixlhq/snowid-postgres ([c9a12f3](https://github.com/rixlhq/snowid-postgres/commit/c9a12f3710982890aa608b287fa3439d371bc7cf))
+* missing sql files in the final extension ([8d44e64](https://github.com/rixlhq/snowid-postgres/commit/8d44e64c6da3b1687f3f5f45e48a3c097ff8d873))
+* pgrx v0.19.2 ([4aa5955](https://github.com/rixlhq/snowid-postgres/commit/4aa59556f7e5be8bf050514f463bc7842f552161))
+* proper release build command ([334cfab](https://github.com/rixlhq/snowid-postgres/commit/334cfab8e1f4de6eed853aa910fb05f7c0eccf18))
+* provide builds for multiple Postgres versions ([aedd8c0](https://github.com/rixlhq/snowid-postgres/commit/aedd8c032ae0297ba01d46ef96daeadfaaa9951a))
+* publish PostgreSQL 18.5 and 18.6 images ([16fce1e](https://github.com/rixlhq/snowid-postgres/commit/16fce1eec95ea696d71365e465f41e725af5c47c))
+* real fix of stripping out the contents of sql files ([1bcac31](https://github.com/rixlhq/snowid-postgres/commit/1bcac31252908917582f9f2d62de35e65d3d49be))
+* release 2.1.1 ([6f6dbb9](https://github.com/rixlhq/snowid-postgres/commit/6f6dbb90b4a4421ab34d27be93baa5b1fa4d96d9))
+* **release:** create draft release so assets upload before immutability lock ([ac88ca8](https://github.com/rixlhq/snowid-postgres/commit/ac88ca8ec63776705041a7941e6ae8703db3176e))
+* **release:** proper version set ([8421cf0](https://github.com/rixlhq/snowid-postgres/commit/8421cf0ad8ad494bfdb65963f14e9dd10ee3da1e))
+* resolve multi-arch build cache race and add missing ARGs ([29ca3b5](https://github.com/rixlhq/snowid-postgres/commit/29ca3b578d090743cd6b6d66aad34a7f54de2fc8))
+* silence nightly large_unopt_stack_frames lint in _PG_init ([#66](https://github.com/rixlhq/snowid-postgres/issues/66)) ([f0097a4](https://github.com/rixlhq/snowid-postgres/commit/f0097a4ed032efc6825056f599a1ce1d9aaade51))
+* **snowid:** more performant snowid compilation ([9de3c27](https://github.com/rixlhq/snowid-postgres/commit/9de3c2703d071a7660866116af5e7e622c880343))
+* speedup builds with cache utilization ([77fd90d](https://github.com/rixlhq/snowid-postgres/commit/77fd90db29d2100cc22efe7e2df52f5fd9815cdf))
+* strip false in the release profile ([0aac18f](https://github.com/rixlhq/snowid-postgres/commit/0aac18f79da12032b5f03a6d3c164506c192fa52))
+* **trunk:** update URLs, MIT license, and remove hardcoded platform ([4406980](https://github.com/rixlhq/snowid-postgres/commit/4406980ad9a7251a8c74db8ca0073697986f74cc))
+* update dependencies ([#64](https://github.com/rixlhq/snowid-postgres/issues/64)) ([b2f744e](https://github.com/rixlhq/snowid-postgres/commit/b2f744eb4a27d706eab52445090b56fcf1ff2f24))
+* update dependencies (snowid v3.0.2) ([d62bdb1](https://github.com/rixlhq/snowid-postgres/commit/d62bdb1d0d0774bff7f506e7f0015cb9a20135e1))
+* use release profile during build ([0587606](https://github.com/rixlhq/snowid-postgres/commit/0587606417fb5e97eacaa469b01953c79a093881))
+
+
+### Performance Improvements
+
+* add caching for apt packages and cargo-pgrx binary ([2455c18](https://github.com/rixlhq/snowid-postgres/commit/2455c1834e4bb0bb0d84410f5996098caa3113d9))
+* shared lock for reads, exclusive for writes ([fabc2c9](https://github.com/rixlhq/snowid-postgres/commit/fabc2c92cd9efac41bdb782ee2d4ca2aee93d28d))
+* use dummy source trick to fix docker caching ([e5c0728](https://github.com/rixlhq/snowid-postgres/commit/e5c0728f19e142ce7102f7a1b6e020fc649ffd28))
+
 ## [3.4.1](https://github.com/rixlhq/snowid-postgres/compare/v3.4.0...v3.4.1) (2026-12-22)
 
 
