@@ -8,7 +8,17 @@
             "package-name": "pg_snowid",
             "extra-files": [
                 "pg_snowid.control",
-                "Trunk.toml"
+                "Trunk.toml",
+                {
+                    "type": "json",
+                    "path": "META.json",
+                    "jsonpath": "$.version"
+                },
+                {
+                    "type": "json",
+                    "path": "META.json",
+                    "jsonpath": "$.provides.pg_snowid.version"
+                }
             ]
         }
     }
