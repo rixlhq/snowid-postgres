@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.4.0](https://github.com/rixlhq/snowid-postgres/compare/v3.3.0...v3.4.0) (2026-12-22)
+
+
+### Features
+
+* lock-free shared-memory generator table and snowid 3.1 ([#68](https://github.com/rixlhq/snowid-postgres/issues/68)) ([87d32f8](https://github.com/rixlhq/snowid-postgres/commit/87d32f837c0241b5a3bceb1479f07a78c7560e14))
+
+
+### Bug Fixes
+
+* **metadata:** update repository URLs to rixlhq/snowid-postgres ([c9a12f3](https://github.com/rixlhq/snowid-postgres/commit/c9a12f3710982890aa608b287fa3439d371bc7cf))
+* silence nightly large_unopt_stack_frames lint in _PG_init ([#66](https://github.com/rixlhq/snowid-postgres/issues/66)) ([f0097a4](https://github.com/rixlhq/snowid-postgres/commit/f0097a4ed032efc6825056f599a1ce1d9aaade51))
+* **trunk:** update URLs, MIT license, and remove hardcoded platform ([4406980](https://github.com/rixlhq/snowid-postgres/commit/4406980ad9a7251a8c74db8ca0073697986f74cc))
+* update dependencies ([#64](https://github.com/rixlhq/snowid-postgres/issues/64)) ([b2f744e](https://github.com/rixlhq/snowid-postgres/commit/b2f744eb4a27d706eab52445090b56fcf1ff2f24))
+
 ## [3.3.0](https://github.com/rixlhq/snowid-postgres/compare/v3.2.3...v3.3.0) (2026-12-03)
 
 
