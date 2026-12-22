@@ -11,6 +11,10 @@ on:
         description: "Whether to publish images to Docker Hub"
         type: boolean
         default: false
+      release_tag:
+        description: "GitHub Release tag to attach packaged tarballs to"
+        type: string
+        default: ""
 
 
 concurrency:
@@ -155,3 +159,38 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  publish_release:
+    name: 📎 Attach Release Assets
+    if: ${{ inputs.publish_images && inputs.release_tag != '' }}
+    needs: [ validate, package ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 📥 Download Package Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pg-snowid-package-*
+          path: artifacts/
+
+      - name: 📦 Archive Packages & Checksums
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          mkdir -p dist
+          for dir in artifacts/pg-snowid-package-*; do
+            name=$(basename "$dir")
+            suffix="${name#pg-snowid-package-}"
+            pg_major="${suffix%-*}"
+            arch="${suffix##*-}"
+            tar -C "$dir" -czf "dist/pg_snowid-${RELEASE_TAG}-pg${pg_major}-linux-${arch}.tar.gz" .
+          done
+          (cd dist && sha256sum *.tar.gz > SHA256SUMS.txt)
+
+      - name: 🚀 Upload Assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$RELEASE_TAG" dist/* --clobber
