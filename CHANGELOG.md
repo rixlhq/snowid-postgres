@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.1](https://github.com/rixlhq/snowid-postgres/compare/v3.4.0...v3.4.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **release:** create draft release so assets upload before immutability lock ([ac88ca8](https://github.com/rixlhq/snowid-postgres/commit/ac88ca8ec63776705041a7941e6ae8703db3176e))
+
 ## [3.4.0](https://github.com/rixlhq/snowid-postgres/compare/v3.3.0...v3.4.0) (2026-12-22)
 
 
