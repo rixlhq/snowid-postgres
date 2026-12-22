@@ -1,0 +1,51 @@
+{
+  "name": "pg_snowid",
+  "abstract": "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL",
+  "description": "A PostgreSQL extension written in Rust (pgrx) for generating fast, lock-free, time-sorted, monotonic 64-bit Snowflake-like IDs and Base62-encoded IDs.",
+  "version": "3.3.0",
+  "maintainer": [
+    "Max Sosnovsky <max@rixl.com>"
+  ],
+  "license": "mit",
+  "release_status": "stable",
+  "prereqs": {
+    "runtime": {
+      "requires": {
+        "PostgreSQL": "18.0.0"
+      }
+    }
+  },
+  "provides": {
+    "pg_snowid": {
+      "abstract": "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL",
+      "file": "pg_snowid.control",
+      "docfile": "README.md",
+      "version": "3.3.0"
+    }
+  },
+  "resources": {
+    "homepage": "https://github.com/rixlhq/snowid-postgres",
+    "bugtracker": {
+      "web": "https://github.com/rixlhq/snowid-postgres/issues"
+    },
+    "repository": {
+      "url": "https://github.com/rixlhq/snowid-postgres.git",
+      "web": "https://github.com/rixlhq/snowid-postgres",
+      "type": "git"
+    }
+  },
+  "generated_by": "Max Sosnovsky <max@rixl.com>",
+  "meta-spec": {
+    "version": "1.0.0",
+    "url": "https://pgxn.org/meta/spec.txt"
+  },
+  "tags": [
+    "snowflake",
+    "id",
+    "uuid",
+    "base62",
+    "distributed",
+    "rust",
+    "pgrx"
+  ]
+}
