@@ -188,9 +188,11 @@ jobs:
           done
           (cd dist && sha256sum *.tar.gz > SHA256SUMS.txt)
 
-      - name: 🚀 Upload Assets to GitHub Release
+      - name: 🚀 Upload Assets & Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$RELEASE_TAG" dist/* --clobber
+        run: |
+          gh release upload "$RELEASE_TAG" dist/* --clobber
+          gh release edit "$RELEASE_TAG" --draft=false
