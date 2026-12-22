@@ -35,3 +35,16 @@ LICENSE text
 *.zip binary
 *.7z binary
 *.pdf binary
+
+# Exclude development-only files from PGXN/git source archives
+.gitattributes export-ignore
+.gitignore export-ignore
+.github/ export-ignore
+.pgrx.toml export-ignore
+.release-please-manifest.json export-ignore
+clippy.toml export-ignore
+images/ export-ignore
+lefthook.yml export-ignore
+mise.toml export-ignore
+release-please-config.json export-ignore
+rustfmt.toml export-ignore
