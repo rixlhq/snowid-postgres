@@ -114,7 +114,7 @@ CREATE TABLE products (
 );
 ```
 
-> **Note**: Each table requires a unique positive integer ID (1 to 2147483647). The extension currently supports up to 1024 distinct table IDs per server. If you need support for more tables, please [create an issue](https://github.com/qeeqez/snowid-postgres/issues) and we'll add this functionality.
+> **Note**: Each table requires a unique positive integer ID (1 to 2147483647). The extension currently supports up to 1024 distinct table IDs per server. If you need support for more tables, please [create an issue](https://github.com/rixlhq/snowid-postgres/issues) and we'll add this functionality.
 
 ### Extract ID Components
 
