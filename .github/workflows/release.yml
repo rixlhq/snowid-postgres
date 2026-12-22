@@ -16,21 +16,46 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v5
+      - name: Create draft release
+        uses: googleapis/release-please-action@v5
         id: release
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          skip-github-pull-request: true
+
+      - name: Check for unpublished draft releases
+        id: draft_check
+        if: ${{ steps.release.outputs.release_created != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh api "repos/${GH_REPO}/releases" --jq 'any(.[]; .draft == true)' | grep -qx true; then
+            echo "has_draft=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_draft=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update release PR
+        if: ${{ steps.release.outputs.release_created != 'true' && steps.draft_check.outputs.has_draft != 'true' }}
+        uses: googleapis/release-please-action@v5
+        id: release_pr
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
 
       - name: Checkout PR branch
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release_pr.outputs.prs_created == 'true' }}
         uses: actions/checkout@v7
         with:
-          ref: ${{ fromJSON(steps.release.outputs.prs)[0].headBranchName }}
+          ref: ${{ fromJSON(steps.release_pr.outputs.prs)[0].headBranchName }}
 
       - name: Generate migration script
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release_pr.outputs.prs_created == 'true' }}
         run: |
           NEW_VERSION=$(jq -r '."."' .release-please-manifest.json)
           LAST_MIGRATION=$(ls sql/pg_snowid--*.sql | sort -V | tail -n1)
