@@ -13,8 +13,8 @@ readme = "README.md"
 keywords = ["snowflake", "id", "uuid", "postgres", "pgrx"]
 categories = ["database"]
 
-documentation = "https://github.com/qeeqez/snowid-postgres"
-repository = "https://github.com/qeeqez/snowid-postgres"
+documentation = "https://github.com/rixlhq/snowid-postgres"
+repository = "https://github.com/rixlhq/snowid-postgres"
 
 [lib]
 crate-type = ["cdylib"]
