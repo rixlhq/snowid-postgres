@@ -1,11 +1,11 @@
 [extension]
 name = "pg_snowid"
 version = "3.3.0" # x-release-please-version
-repository = "https://github.com/qeeqez/snowid-postgres"
-license = "PostgreSQL"
+repository = "https://github.com/rixlhq/snowid-postgres"
+license = "MIT"
 description = "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL"
-homepage = "https://github.com/qeeqez/snowid-postgres"
-documentation = "https://github.com/qeeqez/snowid-postgres"
+homepage = "https://github.com/rixlhq/snowid-postgres"
+documentation = "https://github.com/rixlhq/snowid-postgres"
 categories = [
     "featured",
     "data_transformations"
@@ -14,5 +14,4 @@ loadable_libraries = [{ library_name = "pg_snowid", requires_restart = true }]
 
 [build]
 postgres_version = "19"
-platform = "linux/arm64"
 dockerfile = "Dockerfile"
