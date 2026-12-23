@@ -44,9 +44,9 @@ LICENSE text
 .release-please-manifest.json export-ignore
 assets/ export-ignore
 clippy.toml export-ignore
+docs/translations/ export-ignore
 images/ export-ignore
 lefthook.yml export-ignore
 mise.toml export-ignore
-README.*.md export-ignore
 release-please-config.json export-ignore
 rustfmt.toml export-ignore

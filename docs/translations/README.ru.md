@@ -1,8 +1,8 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
-      <img alt="Логотип SnowID" src="assets/snowid-icon-light.svg" height="88">
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-icon-dark.svg">
+      <img alt="Логотип SnowID" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID для PostgreSQL</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -55,8 +55,8 @@ CREATE TABLE users (
 ## Что внутри ID
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
-  <img alt="Значение bigint 151819733950271234 разбивается на 42-битную метку времени, 10-битный идентификатор узла и 12-битную последовательность. В Base62 тот же ID — BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-layout-dark.svg">
+  <img alt="Значение bigint 151819733950271234 разбивается на 42-битную метку времени, 10-битный идентификатор узла и 12-битную последовательность. В Base62 тот же ID — BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 Метка времени идёт первой, поэтому новые строки попадают в конец индекса. Это также означает, что время создания уже содержится в ключе:
@@ -127,4 +127,4 @@ SnowID создаёт [Rixl](https://rixl.com) — медиаинфрастру�
 
 Распространяется по [лицензии MIT](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE).
 
-Это перевод; самая актуальная версия — [английский README](README.md).
+Это перевод; самая актуальная версия — [английский README](../../README.md).

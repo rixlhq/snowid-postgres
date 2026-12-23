@@ -1,8 +1,8 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
-      <img alt="Logo do SnowID" src="assets/snowid-icon-light.svg" height="88">
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-icon-dark.svg">
+      <img alt="Logo do SnowID" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID para PostgreSQL</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <b>Português</b> ·
   <a href="README.es.md">Español</a> ·
@@ -55,8 +55,8 @@ Já está rodando o PostgreSQL 18 ou 19? Consulte [Instalação](#instalação).
 ## O que há em um ID
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
-  <img alt="O bigint 151819733950271234 se divide em um timestamp de 42 bits, um ID de nó de 10 bits e uma sequência de 12 bits. Em Base62, o mesmo ID é BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-layout-dark.svg">
+  <img alt="O bigint 151819733950271234 se divide em um timestamp de 42 bits, um ID de nó de 10 bits e uma sequência de 12 bits. Em Base62, o mesmo ID é BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 O timestamp vem primeiro, então as novas linhas vão para o final do índice. Isso também significa que o momento da criação já está na chave:
@@ -127,4 +127,4 @@ O SnowID é desenvolvido pela [Rixl](https://rixl.com), infraestrutura de mídia
 
 Publicado sob a [Licença MIT](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE).
 
-Esta é uma tradução; o [README em inglês](README.md) é a versão mais atualizada.
+Esta é uma tradução; o [README em inglês](../../README.md) é a versão mais atualizada.

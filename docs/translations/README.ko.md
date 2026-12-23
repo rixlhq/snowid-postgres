@@ -1,8 +1,8 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
-      <img alt="SnowID 로고" src="assets/snowid-icon-light.svg" height="88">
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-icon-dark.svg">
+      <img alt="SnowID 로고" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>PostgreSQL용 SnowID</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -55,8 +55,8 @@ CREATE TABLE users (
 ## ID의 구성
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
-  <img alt="bigint 151819733950271234가 42비트 타임스탬프, 10비트 노드 ID, 12비트 시퀀스로 나뉩니다. Base62로 표현하면 같은 ID는 BDKpYLONVK입니다." src="assets/snowid-layout-light.svg" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-layout-dark.svg">
+  <img alt="bigint 151819733950271234가 42비트 타임스탬프, 10비트 노드 ID, 12비트 시퀀스로 나뉩니다. Base62로 표현하면 같은 ID는 BDKpYLONVK입니다." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 타임스탬프가 맨 앞에 오므로 새 행은 인덱스 끝에 추가됩니다. 또한 생성 시각이 이미 키에 담겨 있다는 뜻이기도 합니다.
@@ -127,4 +127,4 @@ SnowID는 [Rixl](https://rixl.com)에서 만들었습니다. Rixl은 영상, 이
 
 [MIT 라이선스](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE)에 따라 배포됩니다.
 
-이 문서는 번역본이며, 가장 최신 버전은 [English README](README.md)입니다.
+이 문서는 번역본이며, 가장 최신 버전은 [English README](../../README.md)입니다.

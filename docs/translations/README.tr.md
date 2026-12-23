@@ -1,8 +1,8 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
-      <img alt="SnowID logosu" src="assets/snowid-icon-light.svg" height="88">
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-icon-dark.svg">
+      <img alt="SnowID logosu" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>PostgreSQL için SnowID</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -55,8 +55,8 @@ PostgreSQL 18 veya 19'u zaten kullanıyor musunuz? [Kurulum](#kurulum) bölümü
 ## Bir ID'nin içinde ne var
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
-  <img alt="151819733950271234 değerindeki bigint; 42 bitlik zaman damgası, 10 bitlik node ID'si ve 12 bitlik sıra numarasına ayrılır. Aynı ID'nin Base62 karşılığı BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-layout-dark.svg">
+  <img alt="151819733950271234 değerindeki bigint; 42 bitlik zaman damgası, 10 bitlik node ID'si ve 12 bitlik sıra numarasına ayrılır. Aynı ID'nin Base62 karşılığı BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 Zaman damgası en başta gelir, böylece yeni satırlar indeksin sonuna eklenir. Ayrıca oluşturulma zamanı da zaten anahtarın içindedir:
@@ -127,4 +127,4 @@ SnowID; video, görsel ve içerik akışları için medya altyapısı sağlayan 
 
 [MIT Lisansı](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE) altında yayımlanmıştır.
 
-Bu belge bir çeviridir; en güncel sürüm [İngilizce README](README.md) dosyasıdır.
+Bu belge bir çeviridir; en güncel sürüm [İngilizce README](../../README.md) dosyasıdır.
