@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.3](https://github.com/rixlhq/snowid-postgres/compare/v3.4.2...v3.4.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **docs:** correct ID facts and rework READMEs ([ebe0954](https://github.com/rixlhq/snowid-postgres/commit/ebe095452c886d2fbfef3e730f9f64f82c08c18b))
+
 ## [3.4.2](https://github.com/rixlhq/snowid-postgres/compare/v3.4.1...v3.4.2) (2026-12-22)
 
 
