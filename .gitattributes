@@ -42,6 +42,7 @@ LICENSE text
 .github/ export-ignore
 .pgrx.toml export-ignore
 .release-please-manifest.json export-ignore
+assets/ export-ignore
 clippy.toml export-ignore
 images/ export-ignore
 lefthook.yml export-ignore
