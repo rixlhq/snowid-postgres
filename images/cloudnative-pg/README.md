@@ -1,6 +1,11 @@
-[![SnowID by Rixl](https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-rixl-light.svg)](https://rixl.com)
+[![SnowID logo](https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-icon-light.svg)](https://github.com/rixlhq/snowid-postgres)
 
 # `rixl/snowid-cloudnative-pg` — CloudNativePG with `pg_snowid`
+
+[![Made by Rixl](https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/made-by-rixl.svg)](https://rixl.com)
+[![Latest Release](https://img.shields.io/github/v/release/rixlhq/snowid-postgres?style=for-the-badge&labelColor=000000&color=18181b)](https://github.com/rixlhq/snowid-postgres/releases/latest)
+[![PostgreSQL 18 and 19](https://img.shields.io/badge/PostgreSQL-18%20%7C%2019-18181b?style=for-the-badge&labelColor=000000)](https://www.postgresql.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-18181b?style=for-the-badge&labelColor=000000)](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE)
 
 Official multi-architecture (`linux/amd64`, `linux/arm64`) [CloudNativePG](https://cloudnative-pg.io/) PostgreSQL images with the **[`pg_snowid`](https://github.com/rixlhq/snowid-postgres)** extension pre-installed for Kubernetes deployments.
 

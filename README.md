@@ -1,23 +1,20 @@
-<p align="center">
-  <a href="https://rixl.com">
+<div align="center">
+  <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-rixl-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-rixl-light.svg">
-      <img alt="SnowID by Rixl" src="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-rixl-light.svg" height="44">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-icon-dark.svg">
+      <img alt="SnowID logo" src="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-icon-light.svg" height="128">
     </picture>
   </a>
-</p>
+  <h1>SnowID for PostgreSQL</h1>
 
-<p align="center">
-  <a href="https://github.com/rixlhq/snowid-postgres/actions/workflows/ci.yml"><img src="https://github.com/rixlhq/snowid-postgres/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/rixlhq/snowid-postgres/releases/latest"><img src="https://img.shields.io/github/v/release/rixlhq/snowid-postgres" alt="Latest Release"></a>
-  <a href="https://pgxn.org/dist/pg_snowid/"><img src="https://img.shields.io/badge/PGXN-pg__snowid-336791" alt="PGXN"></a>
-  <a href="https://hub.docker.com/r/rixl/snowid-pg"><img src="https://img.shields.io/docker/pulls/rixl/snowid-pg?label=Docker%20Hub" alt="Docker Hub"></a>
-  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-18%20%7C%2019-336791" alt="PostgreSQL 18 and 19"></a>
-  <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
-</p>
+<a href="https://rixl.com"><img alt="Made by Rixl" src="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/made-by-rixl.svg" height="28"></a>
+<a href="https://github.com/rixlhq/snowid-postgres/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/rixlhq/snowid-postgres?style=for-the-badge&labelColor=000000&color=18181b" height="28"></a>
+<a href="https://pgxn.org/dist/pg_snowid/"><img alt="PGXN" src="https://img.shields.io/badge/PGXN-pg__snowid-18181b?style=for-the-badge&labelColor=000000" height="28"></a>
+<a href="https://hub.docker.com/r/rixl/snowid-pg"><img alt="Docker Hub" src="https://img.shields.io/docker/pulls/rixl/snowid-pg?style=for-the-badge&label=Docker%20Hub&labelColor=000000&color=18181b" height="28"></a>
+<a href="https://www.postgresql.org/"><img alt="PostgreSQL 18 and 19" src="https://img.shields.io/badge/PostgreSQL-18%20%7C%2019-18181b?style=for-the-badge&labelColor=000000" height="28"></a>
+<a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-18181b?style=for-the-badge&labelColor=000000" height="28"></a>
 
-# pg_snowid — Snowflake & Base62 ID Generator for PostgreSQL
+</div>
 
 **`pg_snowid`** is a high-performance, lock-free PostgreSQL extension written in Rust ([pgrx](https://github.com/pgcentralfoundation/pgrx)) that generates time-sorted, monotonic **64-bit Snowflake-like `bigint` IDs** and compact **11-character Base62 IDs** natively inside PostgreSQL 18 and 19.
 
