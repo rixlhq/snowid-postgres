@@ -189,15 +189,82 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  publish_cnpg_extension:
+    name: 🧩 Publish CNPG Extension (PG${{ matrix.pg_major }})
+    needs: [ prepare, build ]
+    if: ${{ needs.prepare.outputs.should_release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_major: [ 18, 19 ]
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 📥 Download AMD64 Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pg-snowid-package-${{ matrix.pg_major }}-amd64
+          path: artifacts/amd64/
+
+      - name: 📥 Download ARM64 Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pg-snowid-package-${{ matrix.pg_major }}-arm64
+          path: artifacts/arm64/
+
+      # <version>-<pg major> is immutable and is what clusters should pin.
+      # The bare <pg major> tag moves to the newest release.
+      - name: 🏷️ Docker Metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: rixl/snowid-cnpg-extension
+          tags: |
+            type=raw,value=${{ needs.prepare.outputs.version }}-${{ matrix.pg_major }}
+            type=raw,value=${{ matrix.pg_major }}
+          labels: |
+            org.opencontainers.image.title=pg_snowid ${{ needs.prepare.outputs.version }} for CloudNativePG (PostgreSQL ${{ matrix.pg_major }})
+            org.opencontainers.image.description=pg_snowid extension image for CloudNativePG image volume extensions, PostgreSQL ${{ matrix.pg_major }}
+            org.opencontainers.image.url=https://rixl.com
+            org.opencontainers.image.documentation=https://github.com/rixlhq/snowid-postgres
+            org.opencontainers.image.vendor=Rixl
+            org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
+
+      - name: 🐳 Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: 🔑 Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 🚀 Build and Push
+        uses: docker/build-push-action@v7
+        with:
+          file: ./images/cnpg-extension/Dockerfile
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            PG_MAJOR=${{ matrix.pg_major }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
   publish_docker_readme:
     name: 📝 Sync Docker Hub READMEs
-    needs: [ prepare, publish_docker ]
+    needs: [ prepare, publish_docker, publish_cnpg_extension ]
     if: >-
       ${{
         always() &&
         needs.prepare.result == 'success' &&
         (
-          (needs.prepare.outputs.should_release == 'true' && needs.publish_docker.result == 'success') ||
+          (needs.prepare.outputs.should_release == 'true' && needs.publish_docker.result == 'success' && needs.publish_cnpg_extension.result == 'success') ||
           (github.event_name == 'workflow_dispatch' && inputs.publish_docker_readme == true)
         )
       }}
@@ -227,9 +294,18 @@ jobs:
           short-description: "CloudNativePG (PG 18 & 19) with pg_snowid — 64-bit Snowflake & Base62 ID extension by Rixl"
           readme-filepath: ./images/cloudnative-pg/README.md
 
+      - name: 📝 Update rixl/snowid-cnpg-extension README
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: rixl/snowid-cnpg-extension
+          short-description: "pg_snowid extension image for CloudNativePG image volume extensions (PG 18 & 19)"
+          readme-filepath: ./images/cnpg-extension/README.md
+
   publish_release:
     name: 🚀 Publish GitHub Release
-    needs: [ prepare, build, publish_docker ]
+    needs: [ prepare, build, publish_docker, publish_cnpg_extension ]
     if: ${{ needs.prepare.outputs.should_release == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

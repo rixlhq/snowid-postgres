@@ -4,6 +4,8 @@ A [CloudNativePG](https://cloudnative-pg.io/) PostgreSQL image with [pg_snowid](
 
 Not on Kubernetes? You want [`rixl/snowid-pg`](https://hub.docker.com/r/rixl/snowid-pg).
 
+On CloudNativePG 1.27 or later with PostgreSQL 18 or later, use the extension image [`rixl/snowid-cnpg-extension`](https://hub.docker.com/r/rixl/snowid-cnpg-extension) with the stock CloudNativePG image instead. This image is being phased out: see [Deprecation](#deprecation).
+
 ## Quick start
 
 Set the image, preload the library and create the extension:
@@ -58,6 +60,16 @@ If several clusters generate IDs for the same data, give each one a different no
 ```sql
 SELECT snowid_set_node(5);
 ```
+
+## Deprecation
+
+[`rixl/snowid-cnpg-extension`](https://hub.docker.com/r/rixl/snowid-cnpg-extension) replaces this image. It adds pg_snowid to the stock CloudNativePG image through an image volume, so a new PostgreSQL minor release no longer needs a new pg_snowid image.
+
+1. **Now:** both images are published with every pg_snowid release.
+2. **Once Rixl's own clusters run the extension image:** this image is no longer built. New pg_snowid releases and new PostgreSQL minor versions get no new tags.
+3. **Existing tags stay on Docker Hub.** They are not deleted, so clusters and recovery jobs that pin them keep working.
+
+To switch, set `imageName` to `ghcr.io/cloudnative-pg/postgresql:<same version>-standard-trixie` and add the `extensions` entry from the [extension image README](https://hub.docker.com/r/rixl/snowid-cnpg-extension). Keep the same PostgreSQL major version: CloudNativePG then replaces the instances one by one, without `pg_upgrade`.
 
 ## More
 
