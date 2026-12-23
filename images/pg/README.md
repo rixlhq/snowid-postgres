@@ -22,10 +22,12 @@ Built and maintained by **[Rixl](https://rixl.com)** — the media infrastructur
 
 ## Supported Tags
 
-| PostgreSQL Major | Rolling Tag | Pinned Minor Tags | Base Image |
-| --- | --- | --- | --- |
-| **PostgreSQL 19** | `19` | `19.0` | `postgres:19.0-trixie` |
-| **PostgreSQL 18** | `18` | `18.7`, `18.6`, `18.4`, `18.3`, `18.2`, `18.1` | `postgres:18.<minor>-trixie` |
+Built on `postgres:<version>-trixie` (`linux/amd64`, `linux/arm64`):
+
+| PostgreSQL | Rolling | Pinned Minor Tags |
+| --- | --- | --- |
+| **PG 19** | `19` | `19.0` |
+| **PG 18** | `18` | `18.7`, `18.6`, `18.4`, `18.3`, `18.2`, `18.1` |
 
 ## Quick Start
 
