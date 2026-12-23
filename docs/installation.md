@@ -1,21 +1,20 @@
-# Installation Guide
+# Installing pg_snowid
 
-`pg_snowid` allocates a fixed shared-memory table at startup and **must be loaded via `shared_preload_libraries`**.
+The extension keeps its generators in shared memory, so PostgreSQL has to load it at startup through `shared_preload_libraries`. The Docker image does this for you. With every other method you add one line of configuration and restart.
 
-## Docker (Standard PostgreSQL)
+## Docker
 
-Prebuilt multi-arch (`linux/amd64`, `linux/arm64`) images based on official `postgres:<version>-trixie` are published to [Docker Hub (`rixl/snowid-pg`)](https://hub.docker.com/r/rixl/snowid-pg) with `pg_snowid` installed and `shared_preload_libraries = 'pg_snowid'` preconfigured:
+[`rixl/snowid-pg`](https://hub.docker.com/r/rixl/snowid-pg) is the official `postgres` image with the extension installed and preloaded:
 
 ```bash
-docker pull rixl/snowid-pg:19
-docker run --name postgres-snowid -e POSTGRES_PASSWORD=postgres -p 5432:5432 rixl/snowid-pg:19
+docker run -d --name postgres-snowid -e POSTGRES_PASSWORD=postgres -p 5432:5432 rixl/snowid-pg:19
 ```
 
-Available tags cover PostgreSQL 19 (`19`, `19.0`) and PostgreSQL 18 (`18`, `18.7`, `18.6`, `18.4`, `18.3`, `18.2`, `18.1`).
+Tags follow PostgreSQL versions: `19` and `18` for the latest minor release, or a pinned version such as `18.7`. Images are built for `amd64` and `arm64`.
 
-## Kubernetes / CloudNativePG
+## CloudNativePG
 
-Multi-arch images built on `ghcr.io/cloudnative-pg/postgresql` are published to [Docker Hub (`rixl/snowid-cloudnative-pg`)](https://hub.docker.com/r/rixl/snowid-cloudnative-pg):
+On Kubernetes, use [`rixl/snowid-cloudnative-pg`](https://hub.docker.com/r/rixl/snowid-cloudnative-pg) and preload the library in the cluster spec:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
@@ -38,9 +37,9 @@ spec:
     size: 20Gi
 ```
 
-## Prebuilt Linux Binaries (GitHub Releases)
+## Linux binaries
 
-Every tagged release on [GitHub Releases](https://github.com/rixlhq/snowid-postgres/releases/latest) includes prebuilt tarballs for PostgreSQL 18 and 19 on `linux/amd64` and `linux/arm64` along with `SHA256SUMS.txt`:
+Each [GitHub release](https://github.com/rixlhq/snowid-postgres/releases/latest) has tarballs for PostgreSQL 18 and 19 on `amd64` and `arm64`. Set `PG_MAJOR` and `ARCH` to match your server:
 
 ```bash
 VERSION=$(curl -fsSL https://api.github.com/repos/rixlhq/snowid-postgres/releases/latest | sed -nE 's/.*"tag_name": *"([^"]+)".*/\1/p')
@@ -53,25 +52,21 @@ grep "pg_snowid-${VERSION}-pg${PG_MAJOR}-linux-${ARCH}.tar.gz" SHA256SUMS.txt | 
 sudo tar -xzf "pg_snowid-${VERSION}-pg${PG_MAJOR}-linux-${ARCH}.tar.gz" -C /
 ```
 
-Then enable the extension in `postgresql.conf` and restart PostgreSQL:
-
-```ini
-shared_preload_libraries = 'pg_snowid'
-```
+Then [preload the library](#preload-the-library).
 
 ## PGXN
 
-Install from source via the [PostgreSQL Extension Network (PGXN)](https://pgxn.org/dist/pg_snowid/) (requires a Rust toolchain and matching `cargo-pgrx` version):
+[PGXN](https://pgxn.org/dist/pg_snowid/) builds from source, so it needs Rust and the version of `cargo-pgrx` that matches `pgrx` in `Cargo.toml`:
 
 ```bash
 pgxn install pg_snowid
 ```
 
-Add `shared_preload_libraries = 'pg_snowid'` to `postgresql.conf` and restart PostgreSQL.
+Then [preload the library](#preload-the-library).
 
-## Build from Source
+## Build from source
 
-Requires Rust (see `rust-version` in `Cargo.toml`) and `cargo-pgrx` matching the `pgrx` version in `Cargo.toml`:
+The Rust and `pgrx` versions are listed in `Cargo.toml`. Install the `cargo-pgrx` version that matches, then:
 
 ```bash
 git clone https://github.com/rixlhq/snowid-postgres.git
@@ -79,11 +74,25 @@ cd snowid-postgres
 cargo pgrx install --release
 ```
 
-Add `shared_preload_libraries = 'pg_snowid'` to `postgresql.conf` and restart PostgreSQL.
+Then [preload the library](#preload-the-library).
+
+## Preload the library
+
+Add the extension to `postgresql.conf` and restart PostgreSQL:
+
+```ini
+shared_preload_libraries = 'pg_snowid'
+```
+
+Then enable it in each database that needs it:
+
+```sql
+CREATE EXTENSION pg_snowid;
+```
 
 ## Upgrading
 
-After installing a newer version of the shared library and restarting PostgreSQL if required, run:
+Install the new version, restart PostgreSQL so it loads the new library, then run this in each database:
 
 ```sql
 ALTER EXTENSION pg_snowid UPDATE;

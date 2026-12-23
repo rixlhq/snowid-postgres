@@ -1,81 +1,108 @@
-# Usage & Architecture Reference
+# pg_snowid reference
 
-## Node ID Configuration
+## Functions
 
-If `snowid_set_node` is not called, `pg_snowid` defaults to node ID `1` (it is never auto-derived from hostname or IP). In multi-node or sharded deployments, assign a unique node ID (`0`–`1023`) on each PostgreSQL instance before generating IDs:
+| Function | Returns | Description |
+| --- | --- | --- |
+| `snowid_generate(table_id)` | `bigint` | A new ID |
+| `snowid_generate_base62(table_id)` | `text` | A new ID in Base62 |
+| `snowid_generate_batch(table_id, count)` | `bigint[]` | Exactly `count` new IDs |
+| `snowid_try_generate(table_id)` | `bigint` | A new ID, or `NULL` if none is available this millisecond |
+| `snowid_try_generate_base62(table_id)` | `text` | The same, in Base62 |
+| `snowid_try_generate_batch(table_id, count)` | `bigint[]` | As many IDs as are available this millisecond, up to `count` |
+| `snowid_get_timestamp(id)` | `bigint` | Milliseconds since 2024-01-01 UTC |
+| `snowid_get_timestamp_base62(encoded_id)` | `bigint` | The same, from a Base62 ID |
+| `snowid_set_node(node)` | `void` | Sets this server's node ID |
+| `snowid_get_node()` | `smallint` | This server's node ID |
+| `snowid_stats()` | `text` | Active generators, node ID and capacity |
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Table IDs | 1 to 2,147,483,647, with up to 1,024 in use per server |
+| Node IDs | 0 to 1023 |
+| IDs per millisecond | 4,096 per generator, before timestamps run ahead of the clock |
+| Batch size | 0 to 100,000 |
+| Last timestamp | September 2093, when IDs outgrow a signed `bigint` |
+
+## Table IDs
+
+A table ID is a number you choose. Use a different one for each table:
+
+```sql
+CREATE TABLE users (
+    id    bigint PRIMARY KEY DEFAULT snowid_generate(1),
+    email text NOT NULL UNIQUE
+);
+
+CREATE TABLE posts (
+    id      bigint PRIMARY KEY DEFAULT snowid_generate(2),
+    user_id bigint NOT NULL REFERENCES users (id),
+    title   text NOT NULL
+);
+```
+
+IDs are unique within a table ID. Because generators are independent, a user and a post can end up with the same number. If IDs must be unique across several tables, use the same table ID for all of them.
+
+## Node IDs
+
+Every server starts as node `1`. The extension never derives a node ID from the hostname or IP address. If several servers generate IDs for the same data, set a different one on each:
 
 ```sql
 SELECT snowid_set_node(5);
 SELECT snowid_get_node();
 ```
 
-Once the first generator is initialized on an instance, the node ID is frozen until PostgreSQL restarts. Calling `snowid_set_node` with a different value after that raises an error; calling it with the current value is a no-op.
+- The node ID is held in shared memory and returns to `1` when PostgreSQL restarts. Set it again before the first ID is generated.
+- It is fixed once the first ID has been generated. After that, setting a different value raises an error, and setting the current value does nothing.
 
-## Table IDs
-
-Pass a unique positive integer `table_id` (`1` to `2147483647`) per table so each table receives its own independent shared-memory generator:
+## Base62 IDs
 
 ```sql
-CREATE TABLE users (
-    id bigint PRIMARY KEY DEFAULT snowid_generate(1),
-    email text NOT NULL UNIQUE,
-    created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE TABLE posts (
-    id bigint PRIMARY KEY DEFAULT snowid_generate(2),
-    user_id bigint NOT NULL REFERENCES users(id),
-    title text NOT NULL
-);
-
-CREATE TABLE media_assets (
-    id varchar(11) PRIMARY KEY DEFAULT snowid_generate_base62(3),
-    storage_key text NOT NULL
+CREATE TABLE links (
+    id  varchar(11) PRIMARY KEY DEFAULT snowid_generate_base62(3),
+    url text NOT NULL
 );
 ```
 
-Up to `1,024` distinct `table_id` generators are supported per PostgreSQL server. If your workload needs more, open an issue on [GitHub](https://github.com/rixlhq/snowid-postgres/issues).
+Base62 uses `0-9`, `A-Z` and `a-z`. IDs are 10 characters long today and grow to 11 in 2030, so size columns for 11.
 
-## Logical vs. Wall-Clock Generation
+Text doesn't always sort in the order IDs were created: it depends on the column's collation, and on every ID having the same length. If you sort or paginate by ID, store the `bigint`.
 
-By default, `snowid_generate` and `snowid_generate_base62` use SnowID 3.1 logical timestamp generation. When a generator exhausts the current millisecond's `4,096` sequence slots, it advances the logical timestamp instead of waiting for the next wall-clock millisecond. IDs remain unique, monotonic, and time-sorted for that generator without hot-path stalls under burst load.
+## Bursts and clock time
 
-If you require strict wall-clock timestamps (never running ahead of system time), use the `try_*` functions. They return `NULL` when the current millisecond is exhausted or the generator is already ahead of wall-clock time:
+When a generator has used its 4,096 IDs for a millisecond, `snowid_generate` moves on to the next millisecond without waiting for it. IDs stay unique and in order, but under sustained load their timestamps can run ahead of the clock.
+
+If that isn't acceptable, use the `snowid_try_generate` functions. They return `NULL`, or a shorter batch, instead of running ahead:
 
 ```sql
 SELECT snowid_try_generate(1);
-SELECT snowid_try_generate_base62(1);
-```
-
-## Batch Generation
-
-Reserve up to `100,000` monotonic IDs in one call for bulk inserts or `COPY` pipelines:
-
-```sql
--- Always returns count IDs (may advance logical timestamp)
-SELECT unnest(snowid_generate_batch(1, 1000));
-
--- Returns only IDs immediately available from wall-clock time
 SELECT unnest(snowid_try_generate_batch(1, 1000));
 ```
 
-## Timestamps & Runtime Stats
+## Batches
 
-`snowid_get_timestamp` and `snowid_get_timestamp_base62` return milliseconds since the SnowID epoch `2024-01-01T00:00:00Z` (`1704067200000` Unix ms):
+Reserve IDs in one call when you load many rows:
 
 ```sql
-SELECT snowid_get_timestamp(151819733950271234);
-SELECT snowid_get_timestamp_base62('2qPfVQh7Jw9');
-
--- Convert directly to PostgreSQL timestamptz
-SELECT to_timestamp((snowid_get_timestamp(151819733950271234) + 1704067200000) / 1000.0);
-
--- Inspect active generators, node ID, and capacity
-SELECT snowid_stats();
+SELECT unnest(snowid_generate_batch(1, 1000));
 ```
 
-## Shared-Memory Architecture
+## Reading the timestamp
 
-- **Fixed shared-memory table:** At PostgreSQL startup (`_PG_init`), `pg_snowid` reserves a ~132 KiB shared-memory segment holding up to `1,024` per-table `SnowID` generators.
-- **Lock-free lookups & lazy creation:** Slots are probed with Fibonacci hashing (`table_id * 0x9E3779B9`). First-use initialization claims a slot via atomic compare-and-swap and publishes it with release/acquire ordering; subsequent lookups take zero locks.
-- **Contention isolation:** Each `table_id` owns its own atomic state, so concurrent inserts into different tables never contend. Keep `table_id` distinct per table or shard for maximum throughput.
+Timestamps count from 2024-01-01 UTC. Add `1704067200000` to get Unix milliseconds:
+
+```sql
+SELECT to_timestamp((snowid_get_timestamp(151819733950271234) + 1704067200000) / 1000.0);
+-- 2025-02-22 22:37:25.248+00
+
+SELECT snowid_get_timestamp_base62('BDKpYLONVK');
+-- 36196645248
+```
+
+## How it works
+
+At startup the extension reserves about 132 KiB of shared memory with room for 1,024 generators. The first call for a table ID claims a slot with an atomic compare-and-swap. Later calls find that slot by hashing the table ID, without taking a lock.
+
+Sessions writing to different tables use different generators, so they don't contend. Sessions sharing a table ID update the same atomic state.
