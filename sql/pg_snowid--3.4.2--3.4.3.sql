@@ -1,0 +1,2 @@
+-- Upgrade script for pg_snowid from version 3.4.2 to 3.4.3
+-- No SQL schema changes in this version. Underlying library updated.
