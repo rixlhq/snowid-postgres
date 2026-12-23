@@ -71,7 +71,7 @@ Choose UUIDv7 if you can't assign node IDs, or if clients generate their own key
 | Method | Get it |
 | --- | --- |
 | [Docker](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#docker) | `rixl/snowid-pg:19` |
-| [CloudNativePG](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#cloudnativepg) | `rixl/snowid-cloudnative-pg:19` |
+| [CloudNativePG](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#cloudnativepg) | `rixl/snowid-cnpg-extension:19` |
 | [Linux binaries](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#linux-binaries) | [Latest release](https://github.com/rixlhq/snowid-postgres/releases/latest) |
 | [PGXN](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#pgxn) | `pgxn install pg_snowid` |
 | [Source](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#build-from-source) | `cargo pgrx install --release` |

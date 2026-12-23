@@ -14,7 +14,7 @@ Tags follow PostgreSQL versions: `19` and `18` for the latest minor release, or 
 
 ## CloudNativePG
 
-On Kubernetes, use [`rixl/snowid-cloudnative-pg`](https://hub.docker.com/r/rixl/snowid-cloudnative-pg) and preload the library in the cluster spec:
+With CloudNativePG 1.27 or later, PostgreSQL 18 or later, and Kubernetes image volumes, keep the stock PostgreSQL image and add [`rixl/snowid-cnpg-extension`](https://hub.docker.com/r/rixl/snowid-cnpg-extension) as an extension:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
@@ -23,10 +23,14 @@ metadata:
   name: app-db
 spec:
   instances: 3
-  imageName: rixl/snowid-cloudnative-pg:19
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-standard-trixie
   postgresql:
     shared_preload_libraries:
       - pg_snowid
+    extensions:
+      - name: pg_snowid
+        image:
+          reference: rixl/snowid-cnpg-extension:19
   bootstrap:
     initdb:
       database: app
@@ -36,6 +40,10 @@ spec:
   storage:
     size: 20Gi
 ```
+
+The extension image's major version must match PostgreSQL's. Pin a release tag such as `3.4.3-19` in production. See the [image README](../images/cnpg-extension/README.md) for requirements and tags.
+
+On older clusters, use the full image [`rixl/snowid-cloudnative-pg`](https://hub.docker.com/r/rixl/snowid-cloudnative-pg) as `imageName` instead, with the same `shared_preload_libraries` entry and no `extensions` block. It is being phased out (see its [README](../images/cloudnative-pg/README.md#deprecation)).
 
 ## Linux binaries
 
