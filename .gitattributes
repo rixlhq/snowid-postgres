@@ -47,5 +47,6 @@ clippy.toml export-ignore
 images/ export-ignore
 lefthook.yml export-ignore
 mise.toml export-ignore
+README.*.md export-ignore
 release-please-config.json export-ignore
 rustfmt.toml export-ignore
