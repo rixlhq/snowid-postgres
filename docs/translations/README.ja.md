@@ -1,8 +1,8 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
-      <img alt="SnowID ロゴ" src="assets/snowid-icon-light.svg" height="88">
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-icon-dark.svg">
+      <img alt="SnowID ロゴ" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>PostgreSQL 用 SnowID</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -55,8 +55,8 @@ PostgreSQL 18 または 19 をすでに運用している場合は、[インス�
 ## ID の構造
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
-  <img alt="bigint 値 151819733950271234 は、42 ビットのタイムスタンプ、10 ビットのノード ID、12 ビットのシーケンスに分解されます。同じ ID を Base62 で表すと BDKpYLONVK です。" src="assets/snowid-layout-light.svg" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-layout-dark.svg">
+  <img alt="bigint 値 151819733950271234 は、42 ビットのタイムスタンプ、10 ビットのノード ID、12 ビットのシーケンスに分解されます。同じ ID を Base62 で表すと BDKpYLONVK です。" src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 タイムスタンプが先頭に来るため、新しい行はインデックスの末尾に追加されます。また、キーには作成時刻も含まれています。
@@ -127,4 +127,4 @@ SnowID は、動画・画像・フィード向けのメディアインフラを�
 
 [MIT License](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE) のもとで公開されています。
 
-この README は翻訳版であり、最新版は [English README](README.md) です。
+この README は翻訳版であり、最新版は [English README](../../README.md) です。

@@ -1,8 +1,8 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
-      <img alt="Logotipo de SnowID" src="assets/snowid-icon-light.svg" height="88">
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-icon-dark.svg">
+      <img alt="Logotipo de SnowID" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID para PostgreSQL</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <b>Español</b> ·
@@ -55,8 +55,8 @@ El `1` es un ID de tabla. Asigna un número distinto a cada tabla y cada una obt
 ## Qué contiene un ID
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
-  <img alt="El bigint 151819733950271234 se divide en una marca de tiempo de 42 bits, un ID de nodo de 10 bits y una secuencia de 12 bits. En Base62, el mismo ID es BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/snowid-layout-dark.svg">
+  <img alt="El bigint 151819733950271234 se divide en una marca de tiempo de 42 bits, un ID de nodo de 10 bits y una secuencia de 12 bits. En Base62, el mismo ID es BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 La marca de tiempo va primero, así que las filas nuevas se añaden al final del índice. Además, esto significa que la fecha de creación ya está en la clave:
@@ -127,4 +127,4 @@ SnowID está desarrollado por [Rixl](https://rixl.com), infraestructura multimed
 
 Publicado bajo la [licencia MIT](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE).
 
-Este documento es una traducción y el [README en inglés](README.md) es la versión más actualizada.
+Este documento es una traducción y el [README en inglés](../../README.md) es la versión más actualizada.
