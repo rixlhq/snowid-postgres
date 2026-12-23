@@ -56,7 +56,7 @@ In multi-node deployments, call `SELECT snowid_set_node(5);` (`0`–`1023`, defa
 | --- | --- | --- |
 | **Docker** | `docker pull rixl/snowid-pg:19` | PG 18–19 · `amd64`, `arm64` |
 | **CloudNativePG** | `rixl/snowid-cloudnative-pg:19` | PG 18–19 · `amd64`, `arm64` |
-| **GitHub Releases** | Prebuilt `.tar.gz` + `SHA256SUMS.txt` | PG 18–19 · Linux `amd64`, `arm64` |
+| **GitHub Releases** | `.tar.gz` + `SHA256SUMS.txt` | PG 18–19 · `amd64`, `arm64` |
 | **PGXN** | `pgxn install pg_snowid` | Source (Rust + `cargo-pgrx`) |
 | **Source** | `cargo pgrx install --release` | Source (Rust + `cargo-pgrx`) |
 
