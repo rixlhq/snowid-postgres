@@ -1,6 +1,6 @@
 comment = 'Fast, lock-free 64-bit Snowflake and Base62 ID generator for PostgreSQL'
 # x-release-please-start-version
-default_version = '3.4.2'
+default_version = '3.4.3'
 # x-release-please-end
 module_pathname = '$libdir/pg_snowid'
 relocatable = false
