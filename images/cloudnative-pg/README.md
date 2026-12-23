@@ -1,84 +1,83 @@
-# CloudNative PG Custom Image with pg_snowid Extension
+[![SnowID by Rixl](https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-rixl-light.svg)](https://rixl.com)
 
-This is a custom PostgreSQL image built for CloudNative PG that includes the pg_snowid extension. The image is based on the official CloudNative PG image `ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie` and includes pre-built pg_snowid extension.
+# `rixl/snowid-cloudnative-pg` — CloudNativePG with `pg_snowid`
 
-## Image Details
+Official multi-architecture (`linux/amd64`, `linux/arm64`) [CloudNativePG](https://cloudnative-pg.io/) PostgreSQL images with the **[`pg_snowid`](https://github.com/rixlhq/snowid-postgres)** extension pre-installed for Kubernetes deployments.
 
-- Base Image: `ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie`
-- PostgreSQL Version: 19.0
-- Included Extension: pg_snowid
+Built and maintained by **[Rixl](https://rixl.com)** — the media infrastructure platform for video, image, and feed experiences.
 
-## Usage
+> Looking for a standalone PostgreSQL Docker image? Use [`rixl/snowid-pg`](https://hub.docker.com/r/rixl/snowid-pg) instead.
 
-To use this image with CloudNative PG, you need to ensure that the `pg_snowid` extension is properly loaded using shared preload libraries. There are two ways to configure this:
+## What Is Included
 
-### 1. Manual Configuration (postgresql.conf)
+- Built directly on `ghcr.io/cloudnative-pg/postgresql:<version>-standard-trixie` (non-root `postgres` UID `26`)
+- Compiled Rust (`pgrx`) **`pg_snowid`** extension for fast, lock-free 64-bit Snowflake (`bigint`) and 11-character URL-safe Base62 IDs
+- Multi-arch manifests for `linux/amd64` and `linux/arm64`
 
-If you're providing your own `postgresql.conf`, make sure to include the following line:
+## Supported Tags
 
-```conf
-shared_preload_libraries = 'pg_snowid'
-```
+| PostgreSQL Major | Rolling Tag | Pinned Minor Tags | Base Image |
+| --- | --- | --- | --- |
+| **PostgreSQL 19** | `19` | `19.0` | `ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie` |
+| **PostgreSQL 18** | `18` | `18.7`, `18.6`, `18.4`, `18.3`, `18.2`, `18.1` | `ghcr.io/cloudnative-pg/postgresql:18.<minor>-standard-trixie` |
 
-### 2. Cluster Configuration (Recommended)
+## CloudNativePG Cluster Example
 
-When using CloudNative PG operator, you can configure shared preload libraries in your cluster specification. Add the following to your cluster configuration:
+`pg_snowid` uses PostgreSQL shared memory and must be added to `spec.postgresql.shared_preload_libraries`:
 
 ```yaml
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: your-cluster-name
+  name: app-db
 spec:
+  instances: 3
+  imageName: rixl/snowid-cloudnative-pg:19
   postgresql:
     shared_preload_libraries:
       - pg_snowid
-```
-
-The operator will automatically merge this with other required libraries that it manages.
-
-## Additional Information
-- You can't install extension with `CREATE EXTENSION pg_snowid;` by default
-- You could temporary **enableSuperuserAccess**:
- ```yaml
-  cluster:
-    enableSuperuserAccess: true
-  ```
-- New database could be inited with **postInitApplicationSQL**:
-  ```yaml
-  cluster:
+  bootstrap:
     initdb:
+      database: app
+      owner: app
       postInitApplicationSQL:
-        - CREATE EXTENSION pg_snowid;
-  ```
-- For more details about shared preload libraries configuration in CloudNative PG, refer to the [official documentation](https://cloudnative-pg.io/documentation/1.17/postgresql_conf/#shared-preload-libraries)
-
-### Terraform Example
-
-Here's a complete example of how to configure the extension in Terraform, including both the automatic extension creation and shared library loading:
-
-```hcl
-cluster {
-  enableSuperuserAccess = true # Enable this or initdb
-  initdb = {
-    postInitApplicationSQL = ["CREATE EXTENSION pg_snowid;"]
-  }
-  postgresql = {
-    parameters = {
-      shared_preload_libraries = ["pg_snowid"]
-    }
-  }
-}
+        - CREATE EXTENSION IF NOT EXISTS pg_snowid;
+  storage:
+    size: 20Gi
 ```
 
-## Building the Image
+## Usage
 
-The image is built using a multi-stage Dockerfile that:
-1. Builds the pg_snowid extension from source using Rust and pgrx
-2. Copies the built extension files into the final CloudNative PG image
+Once the cluster is ready, generate time-sorted 64-bit `bigint` or 11-character Base62 IDs directly in PostgreSQL:
 
-## Notes
+```sql
+CREATE EXTENSION IF NOT EXISTS pg_snowid;
 
-- Always ensure that your PostgreSQL configuration properly loads the pg_snowid extension
-- The extension must be explicitly created in each database where you want to use it
-- Monitor the PostgreSQL logs during startup to verify that the extension is loaded correctly
+-- Optional for multi-primary / sharded clusters: assign unique node ID (0-1023, default 1)
+SELECT snowid_set_node(1);
+
+CREATE TABLE users (
+    id bigint PRIMARY KEY DEFAULT snowid_generate(1),
+    email text NOT NULL UNIQUE,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE assets (
+    id varchar(11) PRIMARY KEY DEFAULT snowid_generate_base62(2),
+    storage_key text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Inspect active per-table generators and node ID
+SELECT snowid_stats();
+```
+
+In a standard CloudNativePG primary/replica cluster, only the primary generates IDs. If you run multiple independent primary clusters or shards writing into a shared ID space, configure a distinct node ID (`0`–`1023`) on each cluster before generating IDs.
+
+## Links & Documentation
+
+- **Full SQL reference, architecture, and source:** [github.com/rixlhq/snowid-postgres](https://github.com/rixlhq/snowid-postgres)
+- **Standalone PostgreSQL image:** [hub.docker.com/r/rixl/snowid-pg](https://hub.docker.com/r/rixl/snowid-pg)
+- **PGXN package:** [pgxn.org/dist/pg_snowid](https://pgxn.org/dist/pg_snowid/)
+- **Built by Rixl:** [rixl.com](https://rixl.com)
+- **License:** MIT
