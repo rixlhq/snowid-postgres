@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.4.5](https://github.com/rixlhq/snowid-postgres/compare/v3.4.4...v3.4.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **readme:** add Brazilian Portuguese translation ([43259d3](https://github.com/rixlhq/snowid-postgres/commit/43259d31871c1c3a60e0ff6f3865631d5dc7547d))
+* **readme:** add French translation ([431a729](https://github.com/rixlhq/snowid-postgres/commit/431a72904091177f818f9406c307110f0a96253e))
+* **readme:** add German translation ([c27fb25](https://github.com/rixlhq/snowid-postgres/commit/c27fb25fddf73804fde64321f8a59f003bf71135))
+* **readme:** add Indonesian translation ([ebb832e](https://github.com/rixlhq/snowid-postgres/commit/ebb832ec1a5b09c9b2064ae397d4da7a24bfaa40))
+* **readme:** add Japanese translation ([f93d5cc](https://github.com/rixlhq/snowid-postgres/commit/f93d5cc98f06d57621405b6e97bae2a0536e2d67))
+* **readme:** add Korean translation ([4c5566d](https://github.com/rixlhq/snowid-postgres/commit/4c5566d64a189211c5e008bef974aebe91efa009))
+* **readme:** add Russian translation ([7f1e3a0](https://github.com/rixlhq/snowid-postgres/commit/7f1e3a049d1e77f1ea4a8dcc070e62fba4d25410))
+* **readme:** add Simplified Chinese translation ([f36980c](https://github.com/rixlhq/snowid-postgres/commit/f36980c72c83e9b841024ed3baa6b529cc36e278))
+* **readme:** add Spanish translation ([bbc8eda](https://github.com/rixlhq/snowid-postgres/commit/bbc8eda563a51aa2b2fd8de090ce46572bfd49cb))
+* **readme:** add Turkish translation ([8b58d47](https://github.com/rixlhq/snowid-postgres/commit/8b58d47a06f7b1e2e17ef9797a4ab01f9337fad0))
+* **readme:** move translations to docs/translations ([36a7b9d](https://github.com/rixlhq/snowid-postgres/commit/36a7b9dcd49b10fdb6f63dd5bc2f5bc6a58cd445))
+
 ## [3.4.4](https://github.com/rixlhq/snowid-postgres/compare/v3.4.3...v3.4.4) (2026-12-23)
 
 
