@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.4](https://github.com/rixlhq/snowid-postgres/compare/v3.4.3...v3.4.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **release:** include the migration script in the release commit ([46d5b47](https://github.com/rixlhq/snowid-postgres/commit/46d5b476e3e029d3472e449fb856e1f3ddf10b67))
+
 ## [3.4.3](https://github.com/rixlhq/snowid-postgres/compare/v3.4.2...v3.4.3) (2026-12-23)
 
 
