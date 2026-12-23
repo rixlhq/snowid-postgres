@@ -9,6 +9,10 @@ on:
         description: "Publish the current tagged release to PGXN only"
         type: boolean
         default: false
+      publish_docker_readme:
+        description: "Sync Docker Hub READMEs and short descriptions only"
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -56,7 +60,7 @@ jobs:
   release_pr:
     name: 📝 Maintain Release PR
     needs: prepare
-    if: ${{ needs.prepare.outputs.should_release == 'false' && !(github.event_name == 'workflow_dispatch' && inputs.publish_pgxn == true) }}
+    if: ${{ needs.prepare.outputs.should_release == 'false' && !(github.event_name == 'workflow_dispatch' && (inputs.publish_pgxn == true || inputs.publish_docker_readme == true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -153,6 +157,12 @@ jobs:
           tags: |
             type=raw,value=${{ matrix.pg_version.major }}.${{ matrix.pg_version.minor }}
             type=raw,value=${{ matrix.pg_version.major }},enable=${{ matrix.pg_version.is_latest }}
+          labels: |
+            org.opencontainers.image.title=pg_snowid (${{ matrix.pg_provider }} ${{ matrix.pg_version.major }}.${{ matrix.pg_version.minor }})
+            org.opencontainers.image.description=PostgreSQL ${{ matrix.pg_version.major }}.${{ matrix.pg_version.minor }} with pg_snowid — lock-free 64-bit Snowflake & Base62 ID extension by Rixl
+            org.opencontainers.image.url=https://rixl.com
+            org.opencontainers.image.documentation=https://github.com/rixlhq/snowid-postgres
+            org.opencontainers.image.vendor=Rixl
 
       - name: 🐳 Setup Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -177,6 +187,44 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  publish_docker_readme:
+    name: 📝 Sync Docker Hub READMEs
+    needs: [ prepare, publish_docker ]
+    if: >-
+      ${{
+        always() &&
+        needs.prepare.result == 'success' &&
+        (
+          (needs.prepare.outputs.should_release == 'true' && needs.publish_docker.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish_docker_readme == true)
+        )
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 📝 Update rixl/snowid-pg README
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: rixl/snowid-pg
+          short-description: "PostgreSQL 18 & 19 with pg_snowid — lock-free 64-bit Snowflake & Base62 ID extension by Rixl"
+          readme-filepath: ./images/pg/README.md
+
+      - name: 📝 Update rixl/snowid-cloudnative-pg README
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: rixl/snowid-cloudnative-pg
+          short-description: "CloudNativePG (PG 18 & 19) with pg_snowid — 64-bit Snowflake & Base62 ID extension by Rixl"
+          readme-filepath: ./images/cloudnative-pg/README.md
 
   publish_release:
     name: 🚀 Publish GitHub Release
