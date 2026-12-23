@@ -1,0 +1,82 @@
+name: Build & Validate
+
+on:
+  workflow_call:
+    inputs:
+      upload_artifacts:
+        description: "Upload packaged extension artifacts for downstream release jobs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: 🧪 Validate (PG${{ matrix.pg_major }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_major: [ 18, 19 ]
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🚀 Setup PGRX
+        uses: ./.github/actions/setup-pgrx
+        with:
+          pg-major: ${{ matrix.pg_major }}
+          cache-key: validate-pg${{ matrix.pg_major }}-v6
+
+      # `cargo pgrx test` installs the extension into the system PostgreSQL,
+      # whose extension and library directories are root-owned.
+      - name: 🔓 Allow Extension Install
+        run: sudo chmod a+rwx "$(pg_config --pkglibdir)" "$(pg_config --sharedir)/extension"
+
+      - parallel:
+          - name: 🎨 Format
+            run: cargo fmt --all -- --check
+
+          - name: 🔎 Lint
+            run: cargo clippy --profile release --no-default-features --features pg${{ matrix.pg_major }} -- -D warnings
+
+          - name: 🧪 Test
+            run: cargo pgrx test pg${{ matrix.pg_major }} --profile release
+
+  package:
+    name: 📦 Package (PG${{ matrix.pg_major }}, ${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'amd64' && 'ubuntu-latest' || 'ubuntu-26.04-arm' }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_major: [ 18, 19 ]
+        arch: [ amd64, arm64 ]
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🚀 Setup PGRX
+        uses: ./.github/actions/setup-pgrx
+        with:
+          pg-major: ${{ matrix.pg_major }}
+          cache-key: ${{ matrix.arch }}-package-pg${{ matrix.pg_major }}-v6
+
+      - name: 🔨 Build Extension
+        run: cargo pgrx package --profile release
+
+      - name: 🧪 Test Packaged SQL Files
+        if: ${{ matrix.arch == 'amd64' }}
+        env:
+          PG_SNOWID_PACKAGE_DIR: target/release/pg_snowid-pg${{ matrix.pg_major }}
+        run: cargo test --no-default-features --features pg${{ matrix.pg_major }} --test packaged_sql_files -- --ignored --nocapture
+
+      - name: 📤 Upload Artifact
+        if: ${{ inputs.upload_artifacts }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pg-snowid-package-${{ matrix.pg_major }}-${{ matrix.arch }}
+          path: target/release/pg_snowid-pg${{ matrix.pg_major }}/
+          retention-days: 1

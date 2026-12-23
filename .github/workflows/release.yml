@@ -1,4 +1,4 @@
-name: release-please
+name: Release
 
 on:
   push:
@@ -6,45 +6,59 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: release-please-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 
 jobs:
-  release-please:
+  prepare:
+    name: 🔍 Check Release State
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      should_release: ${{ steps.check.outputs.should_release }}
     steps:
-      - name: Create draft release
-        uses: googleapis/release-please-action@v5
-        id: release
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-          skip-github-pull-request: true
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
 
-      - name: Check for unpublished draft releases
-        id: draft_check
-        if: ${{ steps.release.outputs.release_created != 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - name: 🏷️ Determine Release Target
+        id: check
         run: |
-          if gh api "repos/${GH_REPO}/releases" --jq 'any(.[]; .draft == true)' | grep -qx true; then
-            echo "has_draft=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_draft=false" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          VERSION=$(jq -r '."."' .release-please-manifest.json)
+          CARGO_VERSION=$(sed -nE 's/^version = "([^"]+)"/\1/p' Cargo.toml | head -n1)
+          if [ "$VERSION" != "$CARGO_VERSION" ]; then
+            echo "::error::Manifest version ($VERSION) does not match Cargo.toml ($CARGO_VERSION)"
+            exit 1
           fi
 
-      - name: Create or update release PR
-        if: ${{ steps.release.outputs.release_created != 'true' && steps.draft_check.outputs.has_draft != 'true' }}
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists; skipping release publish."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tag ${TAG} does not exist yet; will build and publish ${TAG}."
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release_pr:
+    name: 📝 Maintain Release PR
+    needs: prepare
+    if: ${{ needs.prepare.outputs.should_release == 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: 🤖 Create or Update Release PR
         uses: googleapis/release-please-action@v5
         id: release_pr
         with:
@@ -53,35 +67,185 @@ jobs:
           manifest-file: .release-please-manifest.json
           skip-github-release: true
 
-      - name: Checkout PR branch
+      - name: 📥 Checkout Release PR Branch
         if: ${{ steps.release_pr.outputs.prs_created == 'true' }}
         uses: actions/checkout@v7
         with:
           ref: ${{ fromJSON(steps.release_pr.outputs.prs)[0].headBranchName }}
 
-      - name: Generate migration script
+      - name: 🗃️ Generate Migration Script
         if: ${{ steps.release_pr.outputs.prs_created == 'true' }}
+        env:
+          OLD_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
+          set -euo pipefail
           NEW_VERSION=$(jq -r '."."' .release-please-manifest.json)
-          LAST_MIGRATION=$(ls sql/pg_snowid--*.sql | sort -V | tail -n1)
-          OLD_VERSION=$(echo $LAST_MIGRATION | grep -oP 'pg_snowid--[0-9.]*--?\K[0-9.]+(?=\.sql)')
-          
-          if [ ! -f "sql/pg_snowid--${OLD_VERSION}--${NEW_VERSION}.sql" ]; then
-            echo "-- Upgrade script for pg_snowid from version $OLD_VERSION to $NEW_VERSION" > "sql/pg_snowid--${OLD_VERSION}--${NEW_VERSION}.sql"
-            echo "-- No SQL schema changes in this version. Underlying library updated." >> "sql/pg_snowid--${OLD_VERSION}--${NEW_VERSION}.sql"
-          
+          MIGRATION="sql/pg_snowid--${OLD_VERSION}--${NEW_VERSION}.sql"
+
+          if [ "$OLD_VERSION" != "$NEW_VERSION" ] && [ ! -f "$MIGRATION" ]; then
+            {
+              echo "-- Upgrade script for pg_snowid from version ${OLD_VERSION} to ${NEW_VERSION}"
+              echo "-- No SQL schema changes in this version. Underlying library updated."
+            } > "$MIGRATION"
+
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add "sql/pg_snowid--${OLD_VERSION}--${NEW_VERSION}.sql"
+            git add "$MIGRATION"
             git commit -m "chore: add migration script for ${NEW_VERSION}"
             git push
           fi
 
-  release-build:
-    needs: release-please
-    if: ${{ needs.release-please.outputs.release_created }}
-    uses: ./.github/workflows/ci.yml
+  build:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.should_release == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_build.yml
     with:
-      publish_images: true
-      release_tag: ${{ needs.release-please.outputs.tag_name }}
-    secrets: inherit
+      upload_artifacts: true
+
+  publish_docker:
+    name: 🐳 Publish Docker (${{ matrix.pg_provider }} ${{ matrix.pg_version.major }}.${{ matrix.pg_version.minor }})
+    needs: [ prepare, build ]
+    if: ${{ needs.prepare.outputs.should_release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        pg_provider: [ pg, cloudnative-pg ]
+        pg_version:
+          - { major: 18, minor: 1, is_latest: false }
+          - { major: 18, minor: 2, is_latest: false }
+          - { major: 18, minor: 3, is_latest: false }
+          - { major: 18, minor: 4, is_latest: false }
+          - { major: 18, minor: 6, is_latest: false }
+          - { major: 18, minor: 7, is_latest: true }
+          - { major: 19, minor: 0, is_latest: true }
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 📥 Download AMD64 Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pg-snowid-package-${{ matrix.pg_version.major }}-amd64
+          path: artifacts/amd64/
+
+      - name: 📥 Download ARM64 Artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pg-snowid-package-${{ matrix.pg_version.major }}-arm64
+          path: artifacts/arm64/
+
+      - name: 🏷️ Docker Metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: rixl/snowid-${{ matrix.pg_provider }}
+          tags: |
+            type=raw,value=${{ matrix.pg_version.major }}.${{ matrix.pg_version.minor }}
+            type=raw,value=${{ matrix.pg_version.major }},enable=${{ matrix.pg_version.is_latest }}
+
+      - name: 🐳 Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: 🔑 Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: 🚀 Build and Push
+        uses: docker/build-push-action@v7
+        with:
+          file: ./images/${{ matrix.pg_provider }}/Dockerfile
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            PG_MAJOR=${{ matrix.pg_version.major }}
+            PG_MINOR=${{ matrix.pg_version.minor }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish_release:
+    name: 🚀 Publish GitHub Release
+    needs: [ prepare, build, publish_docker ]
+    if: ${{ needs.prepare.outputs.should_release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v7
+
+      - name: 📥 Download Package Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: pg-snowid-package-*
+          path: artifacts/
+
+      - name: 📦 Archive Packages & Checksums
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for dir in artifacts/pg-snowid-package-*; do
+            name=$(basename "$dir")
+            suffix="${name#pg-snowid-package-}"
+            pg_major="${suffix%-*}"
+            arch="${suffix##*-}"
+            tar -C "$dir" -czf "dist/pg_snowid-${RELEASE_TAG}-pg${pg_major}-linux-${arch}.tar.gz" .
+          done
+          (cd dist && sha256sum -- *.tar.gz > SHA256SUMS.txt)
+
+      - name: 📄 Extract Release Notes
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          awk -v ver="$RELEASE_VERSION" '
+            BEGIN { gsub(/\./, "\\.", ver) }
+            $0 ~ "^## \\[?" ver "(\\]|\\(| |$)" { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed '/./,$!d' | awk '
+            { lines[NR]=$0 }
+            END {
+              while (NR > 0 && lines[NR] == "") NR--
+              for (i = 1; i <= NR; i++) print lines[i]
+            }
+          ' > release-notes.md
+
+      - name: 🚀 Create & Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Clean up any stale draft for this tag left by a previous interrupted upload
+          DRAFT_IDS=$(gh api "repos/${GH_REPO}/releases" --jq ".[] | select(.draft == true and .tag_name == \"${RELEASE_TAG}\") | .id")
+          for id in $DRAFT_IDS; do
+            gh api -X DELETE "repos/${GH_REPO}/releases/${id}"
+          done
+
+          if [ -s release-notes.md ]; then
+            gh release create "$RELEASE_TAG" dist/* \
+              --target "$TARGET_SHA" \
+              --title "$RELEASE_TAG" \
+              --notes-file release-notes.md
+          else
+            gh release create "$RELEASE_TAG" dist/* \
+              --target "$TARGET_SHA" \
+              --title "$RELEASE_TAG" \
+              --generate-notes
+          fi
