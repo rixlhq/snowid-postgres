@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      publish_pgxn:
+        description: "Publish the current tagged release to PGXN only"
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -51,7 +56,7 @@ jobs:
   release_pr:
     name: 📝 Maintain Release PR
     needs: prepare
-    if: ${{ needs.prepare.outputs.should_release == 'false' }}
+    if: ${{ needs.prepare.outputs.should_release == 'false' && !(github.event_name == 'workflow_dispatch' && inputs.publish_pgxn == true) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -249,3 +254,34 @@ jobs:
               --title "$RELEASE_TAG" \
               --generate-notes
           fi
+
+  publish_pgxn:
+    name: 📦 Publish to PGXN
+    needs: [ prepare, publish_release ]
+    if: >-
+      ${{
+        always() &&
+        needs.prepare.result == 'success' &&
+        (
+          (needs.prepare.outputs.should_release == 'true' && needs.publish_release.result == 'success') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish_pgxn == true)
+        )
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 📥 Checkout Tagged Release
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+
+      - name: 🔄 Update APT Package Index
+        run: sudo apt-get update
+
+      - name: 🚀 Validate, Bundle & Upload to PGXN
+        uses: pgxn/release-action@v0
+        with:
+          username: ${{ secrets.PGXN_USERNAME }}
+          password: ${{ secrets.PGXN_PASSWORD }}
