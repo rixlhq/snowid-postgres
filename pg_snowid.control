@@ -1,4 +1,4 @@
-comment = 'Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL'
+comment = 'Fast, lock-free 64-bit Snowflake and Base62 ID generator for PostgreSQL'
 # x-release-please-start-version
 default_version = '3.4.2'
 # x-release-please-end

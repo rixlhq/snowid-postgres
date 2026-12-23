@@ -1,7 +1,7 @@
 {
   "name": "pg_snowid",
-  "abstract": "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL",
-  "description": "A PostgreSQL extension written in Rust (pgrx) for generating fast, lock-free, time-sorted, monotonic 64-bit Snowflake-like IDs and Base62-encoded IDs.",
+  "abstract": "Fast, lock-free 64-bit Snowflake and Base62 ID generator for PostgreSQL",
+  "description": "High-performance PostgreSQL 18 and 19 extension written in Rust (pgrx) by Rixl (https://rixl.com) for generating lock-free, time-sorted, monotonic 64-bit Snowflake-like bigint IDs, compact 11-character URL-safe Base62 IDs, and high-throughput ID batches with shared-memory per-table generators.",
   "version": "3.4.2",
   "maintainer": [
     "Max Sosnovsky <max@rixl.com>"
@@ -17,7 +17,7 @@
   },
   "provides": {
     "pg_snowid": {
-      "abstract": "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL",
+      "abstract": "Fast, lock-free 64-bit Snowflake and Base62 ID generator for PostgreSQL",
       "file": "pg_snowid.control",
       "docfile": "README.md",
       "version": "3.4.2"
@@ -42,9 +42,12 @@
   "tags": [
     "snowflake",
     "id",
+    "bigint",
+    "primary-key",
     "uuid",
     "base62",
     "distributed",
+    "monotonic",
     "rust",
     "pgrx"
   ]

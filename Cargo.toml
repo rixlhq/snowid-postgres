@@ -6,13 +6,14 @@ resolver = "3"
 rust-version = "1.100.1"
 
 authors = ["Max Sosnovsky <max@rixl.com>"]
-description = "Generate Snowflake-like IDs with speed and thread-safety in PostgreSQL"
+description = "Fast, lock-free 64-bit Snowflake and Base62 ID generator for PostgreSQL"
 
 license = "MIT"
 readme = "README.md"
-keywords = ["snowflake", "id", "uuid", "postgres", "pgrx"]
+keywords = ["snowflake", "id", "base62", "postgres", "pgrx"]
 categories = ["database"]
 
+homepage = "https://rixl.com"
 documentation = "https://github.com/rixlhq/snowid-postgres"
 repository = "https://github.com/rixlhq/snowid-postgres"
 
