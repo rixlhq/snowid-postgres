@@ -1,138 +1,114 @@
 <div align="center">
   <a href="https://github.com/rixlhq/snowid-postgres">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-icon-dark.svg">
-      <img alt="SnowID logo" src="https://raw.githubusercontent.com/rixlhq/snowid-postgres/main/assets/snowid-icon-light.svg" height="128">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-icon-dark.svg">
+      <img alt="SnowID logo" src="assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID for PostgreSQL</h1>
-  <p>Fast, lock-free 64-bit Snowflake and Base62 ID generator extension for PostgreSQL 18 and 19.</p>
+  <p>A Snowflake ID generator that runs inside PostgreSQL.<br>Time-sorted <code>bigint</code> primary keys, unique across up to 1,024 nodes.</p>
 
 <a href="https://rixl.com"><img alt="Made by Rixl" src="https://img.shields.io/badge/MADE%20BY%20RIXL-000000.svg?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEgMSAzMCAzMCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNCA0aDE0YTggOCAwIDAgMSAzIDE1LjRsNyA4LjZoLTcuNUwxNCAyMGgtMnEtMiAwLTIgMnY2SDR2LTZhOCA4IDAgMCAxIDgtOGg2YTIgMiAwIDAgMCAwLTRINFoiLz48L3N2Zz4%3D&labelColor=000000" height="28"></a>
-<a href="https://github.com/rixlhq/snowid-postgres/releases/latest"><img alt="Latest Release" src="https://img.shields.io/github/v/release/rixlhq/snowid-postgres?style=for-the-badge&labelColor=000000&color=18181b" height="28"></a>
-<a href="https://pgxn.org/dist/pg_snowid/"><img alt="PGXN" src="https://img.shields.io/badge/PGXN-pg__snowid-18181b?style=for-the-badge&labelColor=000000" height="28"></a>
-<a href="https://hub.docker.com/r/rixl/snowid-pg"><img alt="Docker Hub" src="https://img.shields.io/docker/pulls/rixl/snowid-pg?style=for-the-badge&label=Docker%20Hub&labelColor=000000&color=18181b" height="28"></a>
-<a href="https://www.postgresql.org/"><img alt="PostgreSQL 18 and 19" src="https://img.shields.io/badge/PostgreSQL-18%20%7C%2019-18181b?style=for-the-badge&labelColor=000000" height="28"></a>
-<a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-18181b?style=for-the-badge&labelColor=000000" height="28"></a>
+<a href="https://github.com/rixlhq/snowid-postgres/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/rixlhq/snowid-postgres?style=for-the-badge&label=release&labelColor=000000&color=336791" height="28"></a>
+<a href="https://hub.docker.com/r/rixl/snowid-pg"><img alt="Docker pulls" src="https://img.shields.io/docker/pulls/rixl/snowid-pg?style=for-the-badge&label=docker%20pulls&labelColor=000000&color=336791" height="28"></a>
+<a href="https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 </div>
 
-**`pg_snowid`** is an open-source PostgreSQL extension written in Rust ([pgrx](https://github.com/pgcentralfoundation/pgrx)) for generating distributed, time-sorted, monotonic **64-bit Snowflake `bigint` primary keys** and compact **11-character URL-safe Base62 IDs** natively inside PostgreSQL 18 and 19.
+## Quick start
 
-Built and maintained in production by **[Rixl](https://rixl.com)** — the media infrastructure platform for video, image, and feed experiences — and powered by the [snowid](https://crates.io/crates/snowid) Rust library.
-
----
-
-## Quick Start
-
-Run PostgreSQL 19 with `pg_snowid` preloaded:
+Start PostgreSQL 19 with the extension already loaded:
 
 ```bash
 docker run -d -e POSTGRES_PASSWORD=postgres -p 5432:5432 rixl/snowid-pg:19
 ```
 
-Enable the extension and attach it as a primary key default (assign a unique positive `table_id` per table):
+Then use it as a column default:
 
 ```sql
 CREATE EXTENSION pg_snowid;
 
 CREATE TABLE users (
-    id bigint PRIMARY KEY DEFAULT snowid_generate(1),
+    id    bigint PRIMARY KEY DEFAULT snowid_generate(1),
     email text NOT NULL UNIQUE
 );
-
-CREATE TABLE assets (
-    id varchar(11) PRIMARY KEY DEFAULT snowid_generate_base62(2),
-    storage_key text NOT NULL
-);
 ```
 
-Generate batches for bulk inserts or decode an ID's creation timestamp directly to `timestamptz`:
+The `1` is a table ID. Give each table its own number, and each gets an independent generator.
+
+Already running PostgreSQL 18 or 19? See [Installation](#installation).
+
+## What's in an ID
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/snowid-layout-dark.svg">
+  <img alt="The bigint 151819733950271234 splits into a 42-bit timestamp, a 10-bit node ID and a 12-bit sequence. In Base62 the same ID is BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+</picture>
+
+The timestamp comes first, so new rows land at the end of the index. It also means the creation time is already in the key:
 
 ```sql
-SELECT unnest(snowid_generate_batch(1, 1000));
-SELECT to_timestamp((snowid_get_timestamp(151819733950271234) + 1704067200000) / 1000.0);
+SELECT to_timestamp((snowid_get_timestamp(id) + 1704067200000) / 1000.0) FROM users;
 ```
 
----
+For URLs and public APIs, `snowid_generate_base62()` returns the same kind of ID as a short string of letters and digits.
+
+## Compared with UUIDs and sequences
+
+| | Key size | Index, 10M rows | Time-sorted | Unique across nodes |
+| --- | --- | --- | --- | --- |
+| **SnowID** | 8 bytes | 214 MB | Yes | Yes, up to 1,024 |
+| `bigserial` | 8 bytes | 214 MB | No | No |
+| UUIDv7 | 16 bytes | 301 MB | Yes | Yes |
+| UUIDv4 | 16 bytes | 386 MB | No | Yes |
+
+<sub>Size of the primary key index after 10 million inserts on PostgreSQL 19.0.</sub>
+
+Choose UUIDv7 if you can't assign node IDs, or if clients generate their own keys. If you have a single database and don't need timestamps in your keys, `bigserial` is simpler.
 
 ## Installation
 
-`pg_snowid` uses PostgreSQL shared memory and requires `shared_preload_libraries = 'pg_snowid'`.
+| Method | Get it |
+| --- | --- |
+| [Docker](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#docker) | `rixl/snowid-pg:19` |
+| [CloudNativePG](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#cloudnativepg) | `rixl/snowid-cloudnative-pg:19` |
+| [Linux binaries](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#linux-binaries) | [Latest release](https://github.com/rixlhq/snowid-postgres/releases/latest) |
+| [PGXN](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#pgxn) | `pgxn install pg_snowid` |
+| [Source](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md#build-from-source) | `cargo pgrx install --release` |
 
-| Channel | Command / Image | Platforms |
-| --- | --- | --- |
-| **Docker** | `docker pull rixl/snowid-pg:19` | PG 18–19 · `amd64`, `arm64` |
-| **CloudNativePG** | `rixl/snowid-cloudnative-pg:19` | PG 18–19 · `amd64`, `arm64` |
-| **GitHub Releases** | `.tar.gz` + `SHA256SUMS.txt` | PG 18–19 · `amd64`, `arm64` |
-| **PGXN** | `pgxn install pg_snowid` | Source (Rust + `cargo-pgrx`) |
-| **Source** | `cargo pgrx install --release` | Source (Rust + `cargo-pgrx`) |
+PostgreSQL 18 and 19 are supported, with images and binaries for `amd64` and `arm64`. Unless you use the Docker image, add the extension to `postgresql.conf` and restart:
 
-Full setup for Kubernetes / CloudNativePG, verified tarball installs, source builds, and upgrades: **[Installation Guide](https://github.com/rixlhq/snowid-postgres/blob/main/docs/installation.md)**.
-
----
-
-## Why `pg_snowid`?
-
-Compared to PostgreSQL `BIGSERIAL`, `UUIDv4`, and `UUIDv7`, `pg_snowid` delivers distributed multi-node uniqueness with half the storage and B-tree index footprint of 16-byte UUIDs:
-
-| Type | Size | Time-Sorted | Multi-Node | URL-Safe |
-| --- | --- | --- | --- | --- |
-| **`pg_snowid`** | 8 B | Yes | Yes (1,024) | Base62 (11 chars) |
-| `BIGSERIAL` | 8 B | No | No | No |
-| `UUIDv4` | 16 B | No | Yes | 36 chars |
-| `UUIDv7` | 16 B | Yes | Yes | 36 chars |
-
-```text
-+------------------------------------------+------------+------------+
-|           TIMESTAMP (42 bits)            | NODE (10)  |  SEQ (12)  |
-+------------------------------------------+------------+------------+
-Numeric: 151819733950271234   |   Base62: "2qPfVQh7Jw9"
+```ini
+shared_preload_libraries = 'pg_snowid'
 ```
 
-- **Better B-tree locality:** 8-byte monotonic `bigint` keys append sequentially, avoiding `UUIDv4` page splits and cutting index size vs `UUIDv7`.
-- **Lock-free shared memory:** Up to `1,024` per-table generators live in shared memory via Fibonacci hashing — concurrent inserts into different tables never contend.
-- **Non-blocking under burst load:** Advances logical timestamps when a table exceeds `4,096` IDs/ms, with `snowid_try_generate*` available for strict wall-clock mode.
-- **Compact URL-safe Base62:** Encodes any 64-bit Snowflake ID into 11 alphanumeric characters (`0-9`, `a-z`, `A-Z`) for public APIs and short links.
-- **Long horizon:** 42-bit millisecond timestamp covers ~139 years from `2024-01-01T00:00:00Z` across `1,024` nodes (`0`–`1023`).
+## Running more than one node
 
----
+Every server starts as node `1`. If several servers generate IDs for the same data, give each one a different node ID from 0 to 1023:
 
-## SQL Functions
+```sql
+SELECT snowid_set_node(5);
+```
 
-| Function | Returns | Description |
-| --- | --- | --- |
-| `snowid_generate(table_id)` | `bigint` | Generate 64-bit SnowID |
-| `snowid_generate_base62(table_id)` | `text` | Generate 11-char Base62 ID |
-| `snowid_generate_batch(table_id, n)` | `bigint[]` | Reserve up to `100,000` IDs |
-| `snowid_try_generate(table_id)` | `bigint` | Wall-clock only, or `NULL` |
-| `snowid_try_generate_base62(table_id)` | `text` | Wall-clock Base62, or `NULL` |
-| `snowid_try_generate_batch(table_id, n)` | `bigint[]` | Wall-clock batch reservation |
-| `snowid_set_node(node)` | `void` | Set node ID (`0`–`1023`) |
-| `snowid_get_node()` | `smallint` | Current node ID (default `1`) |
-| `snowid_get_timestamp(id)` | `bigint` | Milliseconds since epoch |
-| `snowid_get_timestamp_base62(id)` | `bigint` | Milliseconds from Base62 ID |
-| `snowid_stats()` | `text` | Active generators and node ID |
+> [!IMPORTANT]
+> The setting is held in memory. Set it again after every restart, before the first ID is generated.
 
-Detailed multi-node configuration, batching, wall-clock semantics, and shared-memory internals: **[Usage & Architecture Reference](https://github.com/rixlhq/snowid-postgres/blob/main/docs/reference.md)**.
+## Functions
 
----
+| Function | Returns |
+| --- | --- |
+| `snowid_generate(table_id)` | A new `bigint` ID |
+| `snowid_generate_base62(table_id)` | A new ID as Base62 text |
+| `snowid_generate_batch(table_id, count)` | An array of up to 100,000 IDs |
+| `snowid_get_timestamp(id)` | Milliseconds since 2024-01-01 UTC |
+| `snowid_set_node(node)` | Nothing; sets this server's node ID |
 
-## FAQ
+Each generator can issue 4,096 IDs per millisecond. Past that it borrows from the next millisecond instead of waiting. If timestamps must never run ahead of the clock, use the `snowid_try_generate` variants.
 
-**How do I configure `pg_snowid` for multi-node or sharded PostgreSQL?**
-Call `SELECT snowid_set_node(<0..1023>);` on each PostgreSQL instance before generating IDs (default is `1` and freezes after first generator creation until restart).
+The [reference](https://github.com/rixlhq/snowid-postgres/blob/main/docs/reference.md) covers every function, limits and how the generators work.
 
-**Can I use `pg_snowid` with CloudNativePG on Kubernetes?**
-Yes — use `rixl/snowid-cloudnative-pg:19` (or `:18`) and add `pg_snowid` to `spec.postgresql.shared_preload_libraries`.
+## Related projects
 
-**What happens under bursts above 4,096 IDs/ms per table?**
-`snowid_generate*` advances its logical timestamp immediately without sleeping so IDs stay strictly monotonic. Use `snowid_try_generate*` if you need strict wall-clock-only timestamps.
+SnowID is built by [Rixl](https://rixl.com), media infrastructure for video, images and feeds. The same ID format is available for [Rust](https://github.com/rixlhq/snowid-rust) and [Go](https://github.com/rixlhq/snowid-go).
 
----
-
-## Ecosystem & License
-
-- **[Rixl](https://rixl.com)** — Media infrastructure for video, image, and feed experiences
-- **[snowid (Rust)](https://github.com/rixlhq/snowid-rust)** · **[snowid-go](https://github.com/rixlhq/snowid-go)** · **[pgrx](https://github.com/pgcentralfoundation/pgrx)**
-- Licensed under the [MIT License](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE)
+Released under the [MIT License](https://github.com/rixlhq/snowid-postgres/blob/main/LICENSE).
