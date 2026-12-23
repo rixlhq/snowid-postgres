@@ -21,10 +21,12 @@ Built and maintained by **[Rixl](https://rixl.com)** — the media infrastructur
 
 ## Supported Tags
 
-| PostgreSQL Major | Rolling Tag | Pinned Minor Tags | Base Image |
-| --- | --- | --- | --- |
-| **PostgreSQL 19** | `19` | `19.0` | `ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie` |
-| **PostgreSQL 18** | `18` | `18.7`, `18.6`, `18.4`, `18.3`, `18.2`, `18.1` | `ghcr.io/cloudnative-pg/postgresql:18.<minor>-standard-trixie` |
+Built on `ghcr.io/cloudnative-pg/postgresql:<version>-standard-trixie` (`linux/amd64`, `linux/arm64`):
+
+| PostgreSQL | Rolling | Pinned Minor Tags |
+| --- | --- | --- |
+| **PG 19** | `19` | `19.0` |
+| **PG 18** | `18` | `18.7`, `18.6`, `18.4`, `18.3`, `18.2`, `18.1` |
 
 ## CloudNativePG Cluster Example
 
