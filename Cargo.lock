@@ -718,9 +718,9 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "snowid"
-version = "3.1.0"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "955ed8f3eac59c8aee47b53e77cbaa651a351288bd639cf9c8f9e3ed9904649e"
+checksum = "5063201b2bd11b6ad9d071ad45059aea8d385d05a5cdbf3edbe2a2f8a280ecf8"
 dependencies = [
  "base62",
 ]
