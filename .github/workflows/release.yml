@@ -244,6 +244,7 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: 🚀 Build and Push
+        id: build
         uses: docker/build-push-action@v7
         with:
           file: ./images/cnpg-extension/Dockerfile
@@ -254,6 +255,13 @@ jobs:
             PG_MAJOR=${{ matrix.pg_major }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      # Clusters should pin this digest.
+      - name: 📝 Record Digest
+        env:
+          IMAGE: rixl/snowid-cnpg-extension:${{ needs.prepare.outputs.version }}-${{ matrix.pg_major }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "\`${IMAGE}@${DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
 
   publish_docker_readme:
     name: 📝 Sync Docker Hub READMEs
