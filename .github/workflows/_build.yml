@@ -73,6 +73,22 @@ jobs:
           PG_SNOWID_PACKAGE_DIR: target/release/pg_snowid-pg${{ matrix.pg_major }}
         run: cargo test --no-default-features --features pg${{ matrix.pg_major }} --test packaged_sql_files -- --ignored --nocapture
 
+      # Build the CNPG extension image natively for this runner's arch and
+      # start it on the stock CloudNativePG image, the way CNPG mounts it.
+      # This also catches a .so that needs a newer glibc than the image has.
+      - name: 🐳 Build CNPG Extension Image
+        run: |
+          mkdir -p artifacts/${{ matrix.arch }}
+          cp -a target/release/pg_snowid-pg${{ matrix.pg_major }}/. artifacts/${{ matrix.arch }}/
+          docker build \
+            --file images/cnpg-extension/Dockerfile \
+            --build-arg PG_MAJOR=${{ matrix.pg_major }} \
+            --tag pg-snowid-cnpg-extension:ci \
+            .
+
+      - name: 🧪 Smoke Test CNPG Extension Image
+        run: scripts/smoke-test-cnpg-extension.sh pg-snowid-cnpg-extension:ci ${{ matrix.pg_major }}
+
       - name: 📤 Upload Artifact
         if: ${{ inputs.upload_artifacts }}
         uses: actions/upload-artifact@v7
