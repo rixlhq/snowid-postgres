@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.5.0](https://github.com/rixlhq/snowid-postgres/compare/v3.4.5...v3.5.0) (2027-01-01)
+
+
+### Features
+
+* add build step and record digest for CNPG extension Docker image ([1057dbb](https://github.com/rixlhq/snowid-postgres/commit/1057dbb56bae7e1d692917e8868bbe05dc74b121))
+* add CNPG extension image and related workflows, update document… ([c8416f4](https://github.com/rixlhq/snowid-postgres/commit/c8416f4d0f8db826ce36fc381c457edac1000aa7))
+
+
+### Bug Fixes
+
+* **docs:** clarify deprecation timeline and image build status in README ([01a1e6f](https://github.com/rixlhq/snowid-postgres/commit/01a1e6f65f565c584e9172a8f583c39f989df487))
+
 ## [3.4.5](https://github.com/rixlhq/snowid-postgres/compare/v3.4.4...v3.4.5) (2026-12-23)
 
 
